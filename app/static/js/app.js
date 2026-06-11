@@ -300,16 +300,17 @@ async function processOnboardStep(answer) {
         historyMonthsData[historyMonthsData.length - 1].expense = exp;
         
         const targetLoop = Math.min(totalHistoryMonths, 6);
-        if (currentOnboardHistoryMonth < targetLoop) {
+if (currentOnboardHistoryMonth < targetLoop) {
             currentOnboardHistoryMonth++;
             onboardStep = 6;
             pushBotMessage(`Got it. Let's move to **Month ${currentOnboardHistoryMonth}**:\nWhat was your approximate sales revenue?`);
             document.getElementById("onboard-answer").placeholder = "e.g. 2500";
-        } else {
+        } 
+else {
             finishOnboarding();
         }
     }
-}
+
 
 else if (onboardStep === 7) {
         const exp = answer.toLowerCase() === "none" ? 0.0 : (parseFloat(answer) || 0.0);
@@ -888,7 +889,7 @@ async function handleOCRFile(file) {
                     status: "Paid",
                     vat_applicable: extracted.vat_applicable,
                     invoice_attached: true
-                };
+                }
                 
                 const saveRes = await apiAuth("POST", `/api/transactions?business_id=${ACTIVE_BUSINESS_ID}`, payload);
                 if (saveRes && saveRes.id) {
@@ -897,15 +898,18 @@ async function handleOCRFile(file) {
                     await loadTransactions();
                     await refreshDashboard();
                 }
-            };
-        } else {
+            }
+        } 
+        else {
             status.textContent = "❌ OCR extraction failed.";
             showToast("Failed to process receipt.", true);
-            } catch (err) {
-        status.textContent = "❌ Network error.";
-        showToast("Error uploading file.", true);
+        }
     }
-}
+            
+            catch (err) {
+        status.textContent = "❌ Network error.";
+        showToast("Error uploading file.", true);}
+    
 
 // ============================================================
 // TEAM ACCESS PERMISSIONS
@@ -940,7 +944,8 @@ async function loadTeammates() {
         inviteCard.style.opacity = "0.5";
         inviteCard.querySelectorAll("input, select, button").forEach(el => el.disabled = true);
         inviteCard.querySelector("h3").innerHTML = "Invite Teammate <small style='color:var(--color-warning); font-size:0.75rem'>(Owner Only)</small>";
-    } else {
+    } else 
+        {
         inviteCard.style.opacity = "1";
         inviteCard.querySelectorAll("input, select, button").forEach(el => el.disabled = false);
         inviteCard.querySelector("h3").innerHTML = "Invite Teammate";
@@ -1188,7 +1193,7 @@ function setupAIChat() {
     const closeBtn = document.getElementById("ai-chat-close");
     const form = document.getElementById("ai-chat-form");
     const input = document.getElementById("ai-chat-input");
-    const messagesEl = document.getElementById("ai-chat-messages");
+    const messagesEl = document.getElementById("ai-chat-messages");}
     
     if (!toggleBtn) return;
     
@@ -1246,7 +1251,8 @@ function setupAIChat() {
             } else {
                 appendMessage("bot", "Sorry, I encountered an issue analyzing your request.");
             }
-        } catch (err) {
+        } 
+        catch (err) {
             const typingEl = document.getElementById(typingId);
             if (typingEl) typingEl.remove();
             appendMessage("bot", "Network error. Please try again.");
@@ -1266,4 +1272,3 @@ function setupAIChat() {
         messagesEl.appendChild(wrapper);
         messagesEl.scrollTop = messagesEl.scrollHeight;
     }
-}
