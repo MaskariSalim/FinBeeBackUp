@@ -300,23 +300,6 @@ async function processOnboardStep(answer) {
         historyMonthsData[historyMonthsData.length - 1].expense = exp;
         
         const targetLoop = Math.min(totalHistoryMonths, 6);
-if (currentOnboardHistoryMonth < targetLoop) {
-            currentOnboardHistoryMonth++;
-            onboardStep = 6;
-            pushBotMessage(`Got it. Let's move to **Month ${currentOnboardHistoryMonth}**:\nWhat was your approximate sales revenue?`);
-            document.getElementById("onboard-answer").placeholder = "e.g. 2500";
-        } 
-else {
-            finishOnboarding();
-        }
-    }
-
-
-else if (onboardStep === 7) {
-        const exp = answer.toLowerCase() === "none" ? 0.0 : (parseFloat(answer) || 0.0);
-        historyMonthsData[historyMonthsData.length - 1].expense = exp;
-        
-        const targetLoop = Math.min(totalHistoryMonths, 6);
         if (currentOnboardHistoryMonth < targetLoop) {
             currentOnboardHistoryMonth++;
             onboardStep = 6;
@@ -326,6 +309,8 @@ else if (onboardStep === 7) {
             finishOnboarding();
         }
     }
+}
+
 async function finishOnboarding() {
     pushBotMessage("Excellent work! Saving your company details and initializing your AI engines...");
     
@@ -853,7 +838,6 @@ async function handleOCRFile(file) {
     // Call backend OCR upload API
     const formData = new FormData();
     formData.append("file", file);
-
     try {
         const res = await fetch(`/api/ai/ocr?business_id=${ACTIVE_BUSINESS_ID}`, {
             method: "POST",
@@ -1193,7 +1177,7 @@ function setupAIChat() {
     const closeBtn = document.getElementById("ai-chat-close");
     const form = document.getElementById("ai-chat-form");
     const input = document.getElementById("ai-chat-input");
-    const messagesEl = document.getElementById("ai-chat-messages");}
+    const messagesEl = document.getElementById("ai-chat-messages");
     
     if (!toggleBtn) return;
     
@@ -1272,3 +1256,8 @@ function setupAIChat() {
         messagesEl.appendChild(wrapper);
         messagesEl.scrollTop = messagesEl.scrollHeight;
     }
+
+}
+
+// Ensure file closure
+}
