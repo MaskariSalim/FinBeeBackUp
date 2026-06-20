@@ -17,19 +17,19 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60
 from pwdlib import PasswordHash
 from pwdlib.hashers.bcrypt import BcryptHasher
 
-password_hash = PasswordHash(hashers=[BcryptHasher()])
+PasswordHash = PasswordHash(hashers=[BcryptHasher()])
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:
-        return password_hash.verify(plain_password, hashed_password)
+        return PasswordHash.verify(plain_password, hashed_password)
     except Exception:
         return False
 
 def get_password_hash(password: str) -> str:
     
-    return password_hash.hash(password)
+    return PasswordHash.hash(password)
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
