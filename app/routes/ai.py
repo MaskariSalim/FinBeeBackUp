@@ -12,7 +12,6 @@ from app.schemas.transaction_schema import TransactionResponse, TransactionCreat
 from app.services.transaction_service import TransactionService
 from app.utils.security import get_current_user, get_current_business
 
-# AI Services
 from app.ai.nlp.nlp_service import NlpService
 from app.ai.ocr.ocr_service import OcrService
 from app.ai.forecasting.forecast_service import ForecastService
@@ -25,9 +24,6 @@ def voice_nlp_parse(
     payload: dict,
     current_business: Business = Depends(get_current_business)
 ):
-    """
-    Parses speech transcripts or freeform text to create a draft transaction.
-    """
     text = payload.get("text", "")
     if not text:
         raise HTTPException(status_code=400, detail="Text payload is empty.")
@@ -40,9 +36,6 @@ async def ocr_receipt_scan(
     file: UploadFile = File(...),
     current_business: Business = Depends(get_current_business)
 ):
-    """
-    Processes uploaded invoices/receipt files and extracts details.
-    """
     content = await file.read()
     extracted = OcrService.scan_document(content, file.filename, default_currency=current_business.currency)
     return extracted
@@ -57,9 +50,6 @@ def run_forecast_simulation(
     db: Session = Depends(get_db),
     current_business: Business = Depends(get_current_business)
 ):
-    """
-    Runs multi-month projections with dynamic What-If parameters.
-    """
     forecast = ForecastService.generate_forecast(
         db=db,
         business=current_business,
@@ -76,9 +66,6 @@ def get_insights_feed(
     db: Session = Depends(get_db),
     current_business: Business = Depends(get_current_business)
 ):
-    """
-    Returns the real-time financial advisor insights feed.
-    """
     feed = RecommendationsService.generate_recommendations(db, current_business)
     return feed
 
@@ -89,9 +76,6 @@ async def import_historical_data_csv(
     current_user: User = Depends(get_current_user),
     current_business: Business = Depends(get_current_business)
 ):
-    """
-    Uploads a bank statement or accounting CSV file and batch-imports transactions.
-    """
     if file.filename.split(".")[-1].lower() != "csv":
         raise HTTPException(status_code=400, detail="Only CSV statement uploads are supported.")
 
@@ -109,12 +93,12 @@ async def import_historical_data_csv(
     col_category = -1
     
     for i, h in enumerate(headers):
-        if "date" in h or "tاريخ" in h: col_date = i
-        elif "title" in h or "desc" in h or "detail" in h or "البيان" in h: col_title = i
-        elif "amount" in h or "value" in h or "price" in h or "المبلغ" in h: col_amount = i
-        elif "type" in h or "نوع" in h: col_type = i
-        elif "partner" in h or "vendor" in h or "client" in h or "الجهة" in h: col_partner = i
-        elif "category" in h or "تصنيف" in h: col_category = i
+        if "date" in h: col_date = i
+        elif "title" in h or "desc" in h: col_title = i
+        elif "amount" in h or "value" in h: col_amount = i
+        elif "type" in h: col_type = i
+        elif "partner" in h or "vendor" in h: col_partner = i
+        elif "category" in h: col_category = i
 
     if col_title == -1: col_title = 0
     if col_amount == -1: col_amount = 1
@@ -134,7 +118,7 @@ async def import_historical_data_csv(
             raw_type = "expense"
             if col_type != -1 and col_type < len(row):
                 t_val = row[col_type].lower()
-                if "inc" in t_val or "sales" in t_val or "دخول" in t_val or "مبيعات" in t_val or "deposit" in t_val:
+                if "inc" in t_val or "sales" in t_val or "deposit" in t_val:
                     raw_type = "income"
             else:
                 if float(raw_amount_str) > 0:
@@ -175,7 +159,7 @@ async def import_historical_data_csv(
                 reference_number=f"IMP-{row_idx}",
                 payment_method="Bank Transfer",
                 status="Paid",
-                description="CSV Import Statement Entry",
+                description="CSV Import Entry",
                 vat_applicable=True,
                 invoice_attached=False,
                 created_at=tx_date
@@ -225,55 +209,68 @@ def ai_conversational_chat(
     
     msg_lower = message.lower()
     
-    if any(k in msg_lower for k in ["runway", "burn", "cash", "survive", "سيولة", "رصيد", "متبقي"]):
+    if any(k in msg_lower for k in ["runway", "burn", "cash", "survive"]):
         if monthly_burn == 0:
-            reply = f"Your company currently has **{current_cash:,.3f} {cur}** in available cash. Since you have no recorded expenditures, your monthly burn rate is **0 {cur}/mo**, meaning your runway is indefinitely stable."
+            reply = f"Your company has **{current_cash:,.3f} {cur}** in cash. Burn rate is **0 {cur}/mo**, runway is stable."
         else:
-            reply = f"Your company has **{current_cash:,.3f} {cur}** in available cash. With a monthly burn rate of **{monthly_burn:,.3f} {cur}/mo**, your cash runway is approximately **{runway:.1f} months**."
+            reply = f"Your company has **{current_cash:,.3f} {cur}** in cash. With a burn rate of **{monthly_burn:,.3f} {cur}/mo**, runway is **{runway:.1f} months**."
             if runway < 6.0:
-                reply += " ⚠️ **Warning**: Your runway is under 6 months. Consider reducing expenses or increasing sales targets."
+                reply += " ⚠️ **Warning**: Runway is under 6 months."
         return {"reply": reply}
         
-    elif any(k in msg_lower for k in ["tax", "vat", "obligation", "authority", "ضريبة", "ضرائب"]):
+    elif any(k in msg_lower for k in ["tax", "vat", "obligation"]):
         reply = (
-            f"Your active company is registered for VAT in **{country}** (Standard Rate: **{vat_pct}%**). \n\n"
-            f"- **Collected VAT (on Sales)**: {total_sales_vat:,.3f} {cur}\n"
-            f"- **Deductible VAT (on Purchases)**: {total_purchase_vat:,.3f} {cur}\n"
-            f"- **Net VAT Due**: **{net_vat:,.3f} {cur}** (positive means payable, negative means credit/refund).\n\n"
+            f"Registered for VAT in **{country}** (Rate: **{vat_pct}%**). \n\n"
+            f"- **Collected VAT**: {total_sales_vat:,.3f} {cur}\n"
+            f"- **Deductible VAT**: {total_purchase_vat:,.3f} {cur}\n"
+            f"- **Net VAT Due**: **{net_vat:,.3f} {cur}**.\n\n"
         )
         if current_business.vat_number:
-            reply += f"Registered VAT TRN: `{current_business.vat_number}`"
-        else:
-            reply += "⚠️ *VAT number not registered. Complete registration details in your settings.*"
+            reply += f"TRN: `{current_business.vat_number}`"
         return {"reply": reply}
         
-    elif any(k in msg_lower for k in ["audit", "anomaly", "issue", "flag", "fraud", "تدقيق", "مخالفة"]):
+    elif any(k in msg_lower for k in ["audit", "anomaly", "issue", "flag"]):
         anomalies = AnomalyService.detect_anomalies(db, current_business.id)
         if not anomalies:
-            reply = "🎉 **All books clean!** I scanned your financial records and found no duplicate invoices, rounded estimations, or suspicious price variances. Excellent compliance."
+            reply = "🎉 **All books clean!** I found no compliance anomalies."
         else:
-            reply = f"I detected **{len(anomalies)} compliance issues** in your records:\n\n"
+            reply = f"I detected **{len(anomalies)} compliance flags**:\n\n"
             for idx, a in enumerate(anomalies[:5]):
                 reply += f"{idx+1}. **{a['warning_type'].replace('_', ' ').title()}**: {a['message']}\n"
-            if len(anomalies) > 5:
-                reply += f"\n*...and {len(anomalies) - 5} more flags. Open the **Auditing** tab to view them all.*"
         return {"reply": reply}
         
-    elif any(k in msg_lower for k in ["sales", "revenue", "income", "earn", "دخل", "مبيعات", "إيراد"]):
-        reply = f"Your total recorded sales/revenue is **{total_income:,.3f} {cur}**. The primary source is logged from sales ledger invoicing."
+    elif any(k in msg_lower for k in ["sales", "revenue", "income"]):
+        reply = f"Your total sales stand at **{total_income:,.3f} {cur}**."
         return {"reply": reply}
         
-    elif any(k in msg_lower for k in ["expense", "cost", "spend", "purchase", "صرف", "مصاريف", "مشتريات"]):
-        reply = f"Total recorded expenditures stand at **{total_expense:,.3f} {cur}** (inclusive of VAT), which includes utilities, COGS inventory, and transport."
+    elif any(k in msg_lower for k in ["expense", "cost", "spend"]):
+        reply = f"Total expenditures stand at **{total_expense:,.3f} {cur}**."
         return {"reply": reply}
         
     else:
         reply = (
-            f"Hello! I am your **FinSmart AI Financial Assistant** for **{current_business.name}**. \n\n"
-            "Here are some specific queries I can help you with:\n"
-            "- 📊 **Cash Runway**: Ask *'How is my runway?'* or *'What is my burn rate?'*\n"
-            "- 💸 **VAT Tax Liability**: Ask *'What is my VAT status?'* or *'How much tax is due?'*\n"
-            "- 🛡️ **Continuous Audit**: Ask *'Show audit issues'* or *'Check for duplicate invoices'*\n"
-            "- 📈 **Totals**: Ask *'What are my total sales?'* or *'How much did I spend?'*"
+            f"Hello! I am your **FinSmart AI Advisor** for **{current_business.name}**. \n\n"
+            "Try asking me:\n"
+            "- *'How is my runway?'*\n"
+            "- *'What is my VAT status?'*\n"
+            "- *'Do I have any audit issues?'*"
         )
         return {"reply": reply}
+
+@router.post("/public-chat")
+def public_ai_chat(payload: dict):
+    message = payload.get("message", "").strip()
+    if not message:
+        raise HTTPException(status_code=400, detail="Message is empty.")
+    
+    msg_lower = message.lower()
+    if any(k in msg_lower for k in ["vat", "tax"]):
+        reply = (
+            "GCC VAT rates:\n"
+            "- 🇴🇲 **Oman**: 5% | 🇦🇪 **UAE**: 5% | 🇸🇦 **KSA**: 15% | 🇧🇭 **Bahrain**: 10%"
+        )
+    elif any(k in msg_lower for k in ["features", "what can you do"]):
+        reply = "I handle bookkeeping, audit checks, VAT calculations, and runway forecasting."
+    else:
+        reply = "Welcome to FinSmart! Ask me about GCC VAT rates or platform features."
+    return {"reply": reply}

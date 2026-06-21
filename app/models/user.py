@@ -20,7 +20,7 @@ class User(Base):
     vat_registered = Column(Boolean, default=False)
     vat_number = Column(String, nullable=True)
     
-    # Business Profile details (stored as text or simple JSON lists)
+    # Business Profile details
     income_sources = Column(String, nullable=True)
     major_expenses = Column(String, nullable=True)
     monthly_budget = Column(Float, default=0.0)

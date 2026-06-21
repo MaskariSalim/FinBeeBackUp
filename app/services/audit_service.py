@@ -7,12 +7,7 @@ from app.models.user import User
 class AuditService:
     @staticmethod
     def audit_transaction(db: Session, transaction: Transaction, user: User):
-        """
-        Audits a single transaction and generates audit flags if issues are found.
-        All calculations are scoped strictly to the current user.
-        """
         # 1. Missing Invoice Detection
-        # Flag any expense/purchase/operational expense > 100 (in local currency) without invoice
         if transaction.transaction_type in ["expense", "purchase", "operational"]:
             if transaction.amount > 100.0 and not transaction.invoice_attached:
                 flag = AuditFlag(
@@ -23,7 +18,6 @@ class AuditService:
                 db.add(flag)
 
         # 2. Abnormal Spending Detection
-        # Flag if transaction amount is > 2.0x the average for this category (for this user only)
         if transaction.transaction_type in ["expense", "purchase", "operational"]:
             avg_amount = db.query(func.avg(Transaction.amount)).filter(
                 Transaction.user_id == user.id,
@@ -39,7 +33,7 @@ class AuditService:
                 Transaction.id != transaction.id
             ).count()
 
-            if avg_amount and count >= 2:  # Need at least 2 historical transactions to establish an average
+            if avg_amount and count >= 2:
                 if transaction.amount > (2.0 * avg_amount):
                     flag = AuditFlag(
                         transaction_id=transaction.id,
@@ -49,7 +43,6 @@ class AuditService:
                     db.add(flag)
 
         # 3. Category Validation Heuristics
-        # Check if the title suggests a different category
         title_lower = transaction.title.lower()
         category_lower = transaction.category.lower()
 
@@ -72,7 +65,6 @@ class AuditService:
             "raw materials": "COGS",
             "stock purchase": "COGS"
         }
-        # 3. Category Validation Heuristics Check
         for keyword, expected_category in keyword_category_map.items():
             if keyword in title_lower and expected_category.lower() != category_lower:
                 flag = AuditFlag(
@@ -81,9 +73,9 @@ class AuditService:
                     message=f"Possible misclassification. Transaction title contains '{keyword}', but is classified as '{transaction.category}' instead of '{expected_category}'."
                 )
                 db.add(flag)
-                break  # Only raise one category validation warning per transaction
+                break
 
-        # 4. ML Price Consistency / Variance Check
+        # 4. ML Price Consistency check
         if transaction.transaction_type in ["expense", "purchase", "operational"] and transaction.partner_name:
             historical_txs = db.query(Transaction.amount).filter(
                 Transaction.business_id == transaction.business_id,
@@ -101,7 +93,7 @@ class AuditService:
                         flag = AuditFlag(
                             transaction_id=transaction.id,
                             warning_type="price_variance_anomaly",
-                            message=f"[ML Audit] Price anomaly detected! The cost of {transaction.amount} {user.currency} to '{transaction.partner_name}' deviates by {round(deviation_pct, 1)}% from the expected historical price of {round(mean_price, 2)} {user.currency} learned by our ML model from {len(amounts)} past entries."
+                            message=f"[ML Audit] Price anomaly detected! The cost of {transaction.amount} {user.currency} to '{transaction.partner_name}' deviates by {round(deviation_pct, 1)}% from the expected historical price of {round(mean_price, 2)} {user.currency} learned by our ML model."
                         )
                         db.add(flag)
 

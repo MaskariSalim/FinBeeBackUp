@@ -34,3 +34,36 @@ class BusinessUser(Base):
     # Relationships
     business = relationship("Business", backref="member_users")
     user = relationship("User", backref="business_memberships")
+
+
+class BusinessTaxProfile(Base):
+    __tablename__ = "business_tax_profiles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    business_id = Column(Integer, ForeignKey("businesses.id", ondelete="CASCADE"), unique=True, nullable=False)
+    
+    # Oman specific
+    share_capital = Column(Float, default=0.0)
+    employee_headcount = Column(Integer, default=0)
+    is_restricted_category = Column(Boolean, default=False)
+    
+    # UAE specific
+    is_free_zone = Column(Boolean, default=False)
+    has_economic_substance = Column(Boolean, default=False)
+    only_qualifying_activities = Column(Boolean, default=False)
+    passes_de_minimis = Column(Boolean, default=False)
+    elects_sbr = Column(Boolean, default=False)
+    
+    # Saudi specific
+    saudi_gcc_ownership_pct = Column(Float, default=100.0)
+    is_rhq = Column(Boolean, default=False)
+    provisions = Column(Float, default=0.0)
+    
+    # Bahrain specific
+    is_multinational_pillar2 = Column(Boolean, default=False)
+    
+    # Generic/Qatar/Kuwait foreign CIT ownership splits
+    foreign_ownership_pct = Column(Float, default=0.0)
+
+    # Relationships
+    business = relationship("Business", backref="tax_profile")

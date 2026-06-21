@@ -17,7 +17,6 @@ def create_transaction(
     current_user: User = Depends(get_current_user),
     current_business: Business = Depends(get_current_business)
 ):
-    # Role checks: Auditor cannot write
     if current_business.active_role == "Auditor":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -43,7 +42,6 @@ def delete_transaction(
     db: Session = Depends(get_db), 
     current_business: Business = Depends(get_current_business)
 ):
-    # Role checks: Owner and Accountant can delete. Auditor and Staff cannot.
     if current_business.active_role in ["Auditor", "Staff"]:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

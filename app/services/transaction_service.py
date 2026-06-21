@@ -10,14 +10,12 @@ from typing import Optional
 class TransactionService:
     @staticmethod
     def create_transaction(db: Session, transaction_data: TransactionCreate, user: User, business_id: Optional[int] = None):
-        # Fallback to user's first business if not provided (e.g. in legacy tests)
         if not business_id:
             from app.models.business import Business, BusinessUser
             member = db.query(BusinessUser).filter(BusinessUser.user_id == user.id).first()
             if member:
                 business_id = member.business_id
             else:
-                # Create a default business on the fly
                 first_biz = Business(
                     name=f"{user.username}'s Business",
                     owner_id=user.id,
@@ -43,18 +41,15 @@ class TransactionService:
                 db.commit()
                 business_id = first_biz.id
 
-        # Determine country and currency based on the business
         from app.models.business import Business
         biz = db.query(Business).filter(Business.id == business_id).first()
         country = biz.country if biz else user.country
 
-        # Fetch GCC profile parameters for the country
         tax_profile = GCC_TAX_PROFILES.get(country, {"rate": 0.05})
         vat_rate = tax_profile["rate"]
 
         vat_amount = 0.0
         if transaction_data.vat_applicable:
-            # Formula: vat_amount = total_amount * (vat_rate / (1.0 + vat_rate))
             vat_amount = transaction_data.amount * (vat_rate / (1.0 + vat_rate))
             vat_amount = round(vat_amount, 3)
 

@@ -1,0 +1,11 @@
+.venv/
+venv/
+EVN/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+finsmart,db
+.DS_Store

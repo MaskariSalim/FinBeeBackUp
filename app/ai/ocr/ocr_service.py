@@ -4,19 +4,7 @@ import re
 class OcrService:
     @staticmethod
     def scan_document(file_content: bytes, file_name: str, default_currency: str = "OMR") -> dict:
-        """
-        Scans invoice bytes (PDF/Image) and extracts transaction properties:
-        - title
-        - amount
-        - vat_amount
-        - partner_name
-        - reference_number
-        - category
-        - payment_method
-        """
         name_lower = file_name.lower()
-        
-        # Default fallback
         extracted = {
             "title": f"Document Scan: {file_name}",
             "amount": round(random.uniform(25.0, 150.0), 3),
@@ -28,7 +16,6 @@ class OcrService:
             "payment_method": "Card"
         }
 
-        # 1. Match typical GCC templates based on file name or content
         if "omantel" in name_lower:
             extracted["partner_name"] = "Omantel"
             extracted["title"] = "Omantel Internet & Fixed Line"
@@ -65,27 +52,20 @@ class OcrService:
             extracted["reference_number"] = f"SUP-{random.randint(10000, 99999)}"
             extracted["payment_method"] = "Cash"
         else:
-            # Let's try to search the actual text content if it's UTF-8 readable
             try:
                 text = file_content.decode("utf-8", errors="ignore")
-                # Look for amounts
-                amt_match = re.search(r"(?:total|amount|net|sum|الاجمالي|المجموع)\s*:?\s*(\d+(?:\.\d+)?)\s*(?:omr|sar|aed|bhd|qar|kwd|rial|rials)?", text, re.IGNORECASE)
+                amt_match = re.search(r"(?:total|amount|net|sum|الاجمالي)\s*:?\s*(\d+(?:\.\d+)?)\s*", text, re.IGNORECASE)
                 if amt_match:
                     extracted["amount"] = round(float(amt_match.group(1)), 3)
                 
-                # Look for VAT
-                vat_match = re.search(r"(?:vat|tax|الضريبة)\s*:?\s*(\d+(?:\.\d+)?)\s*(?:omr|sar|aed|bhd|qar|kwd|rial|rials)?", text, re.IGNORECASE)
+                vat_match = re.search(r"(?:vat|tax|الضريبة)\s*:?\s*(\d+(?:\.\d+)?)\s*", text, re.IGNORECASE)
                 if vat_match:
                     extracted["vat_amount"] = round(float(vat_match.group(1)), 3)
                     extracted["vat_applicable"] = True
             except Exception:
                 pass
 
-        # Adjust VAT amount based on country rate
-        # Let's calculate standard 5% VAT if not set explicitly
         if extracted["vat_applicable"] and extracted["vat_amount"] == 0.0:
-            # Calculate standard 5% inclusive VAT
-            # Formula: total * (0.05 / 1.05)
             extracted["vat_amount"] = round(extracted["amount"] * (0.05 / 1.05), 3)
 
         return extracted

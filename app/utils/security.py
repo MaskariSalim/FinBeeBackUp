@@ -17,19 +17,18 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60
 from pwdlib import PasswordHash
 from pwdlib.hashers.bcrypt import BcryptHasher
 
-PasswordHash = PasswordHash(hashers=[BcryptHasher()])
+password_hash = PasswordHash(hashers=[BcryptHasher()])
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     try:
-        return PasswordHash.verify(plain_password, hashed_password)
+        return password_hash.verify(plain_password, hashed_password)
     except Exception:
         return False
 
 def get_password_hash(password: str) -> str:
-    
-    return PasswordHash.hash(password)
+    return password_hash.hash(password)
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
@@ -47,7 +46,6 @@ def get_current_user(request: Request, token: Optional[str] = Depends(oauth2_sch
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    # Check if token is passed in query params (useful for window.open print page)
     if not token:
         token = request.query_params.get("token")
 
@@ -72,13 +70,11 @@ def get_current_business(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ) -> Business:
-    # Check Header X-Business-ID or query params
     biz_id_str = request.headers.get("X-Business-ID") or request.query_params.get("business_id")
     
     if biz_id_str:
         try:
             biz_id = int(biz_id_str)
-            # Verify user belongs to this business
             member = db.query(BusinessUser).filter(
                 BusinessUser.business_id == biz_id,
                 BusinessUser.user_id == current_user.id
@@ -86,16 +82,13 @@ def get_current_business(
             if member:
                 biz = db.query(Business).filter(Business.id == biz_id).first()
                 if biz:
-                    # Inject active role on business model dynamically
                     biz.active_role = member.role
                     return biz
         except ValueError:
             pass
             
-    # Default to user's first business membership
     member = db.query(BusinessUser).filter(BusinessUser.user_id == current_user.id).first()
     if not member:
-        # Create a default business if somehow missing
         biz_name = f"{current_user.username}'s Business"
         first_biz = Business(
             name=biz_name,

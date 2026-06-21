@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from app.database.connection import get_db
 from app.models.user import User
 from app.models.business import Business, BusinessUser
-from app.schemas.transaction_schema import UserRegister, UserLogin, TokenResponse, UserProfileResponse, UserOnboard
+from app.schemas.transaction_schema import UserRegister, UserLogin, TokenResponse, UserProfileResponse, UserOnboard, UserUpdate, PasswordChange
 from app.utils.security import get_password_hash, verify_password, create_access_token, get_current_user
 from app.constants.vat import GCC_TAX_PROFILES
 
@@ -40,7 +40,7 @@ def register(user_data: UserRegister, db: Session = Depends(get_db)):
         password_hash=password_hash,
         country=country,
         currency=profile["currency"],
-        starting_cash=10000.0,  # Default starter
+        starting_cash=10000.0,
         onboarding_complete=False
     )
     db.add(db_user)
@@ -85,7 +85,6 @@ def login(login_data: UserLogin, db: Session = Depends(get_db)):
             detail="Incorrect username or password."
         )
 
-    # Create Token
     token = create_access_token(data={"sub": user.username})
     return {"access_token": token, "token_type": "bearer"}
 
@@ -104,7 +103,6 @@ def onboard(onboard_data: UserOnboard, current_user: User = Depends(get_current_
     current_user.monthly_budget = onboard_data.monthly_budget
     current_user.onboarding_complete = True
 
-    # Also update their first business profile
     first_biz = db.query(Business).filter(Business.owner_id == current_user.id).first()
     if first_biz:
         first_biz.starting_cash = onboard_data.starting_cash
@@ -117,3 +115,31 @@ def onboard(onboard_data: UserOnboard, current_user: User = Depends(get_current_
     db.commit()
     db.refresh(current_user)
     return current_user
+
+@router.put("/update", response_model=UserProfileResponse)
+def update_profile(update_data: UserUpdate, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    new_token = None
+    if update_data.username:
+        existing = db.query(User).filter(User.username == update_data.username, User.id != current_user.id).first()
+        if existing:
+            raise HTTPException(status_code=400, detail="Username already taken.")
+        current_user.username = update_data.username
+        new_token = create_access_token(data={"sub": current_user.username})
+    if update_data.email:
+        existing = db.query(User).filter(User.email == update_data.email, User.id != current_user.id).first()
+        if existing:
+            raise HTTPException(status_code=400, detail="Email already registered.")
+        current_user.email = update_data.email
+    db.commit()
+    db.refresh(current_user)
+    
+    current_user.access_token = new_token
+    return current_user
+
+@router.post("/change-password")
+def change_password(data: PasswordChange, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not verify_password(data.old_password, current_user.password_hash):
+        raise HTTPException(status_code=400, detail="Incorrect old password.")
+    current_user.password_hash = get_password_hash(data.new_password)
+    db.commit()
+    return {"detail": "Password updated successfully."}

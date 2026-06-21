@@ -9,6 +9,9 @@ from app.models.user import User
 from app.models.business import Business
 from app.models.transaction import Transaction
 from app.constants.vat import GCC_TAX_PROFILES
+from app.schemas.tax_schema import BusinessTaxProfileResponse, BusinessTaxProfileUpdate, CorporateTaxSummaryResponse
+from app.services.corporate_tax_service import CorporateTaxService
+from app.models.business import BusinessTaxProfile
 
 router = APIRouter(prefix="/tax", tags=["Tax"])
 
@@ -24,13 +27,10 @@ def get_vat_filing_report(
     db: Session = Depends(get_db),
     current_business: Business = Depends(get_current_business)
 ):
-    """
-    Generates a structured GCC VAT return filing report formatted for tax authorities.
-    """
     tax_profile = GCC_TAX_PROFILES.get(current_business.country, {"rate": 0.05})
     vat_rate = tax_profile["rate"]
     
-    # 1. Box 1: Standard Rated Sales (inwards)
+    # 1. Box 1: Standard Rated Sales
     sales = db.query(
         func.sum(Transaction.amount),
         func.sum(Transaction.vat_amount)
@@ -50,7 +50,7 @@ def get_vat_filing_report(
         Transaction.vat_applicable == False
     ).scalar() or 0.0
 
-    # 3. Box 3: Standard Rated Purchases (operating expenses + cogs with VAT)
+    # 3. Box 3: Standard Rated Purchases
     purchases = db.query(
         func.sum(Transaction.amount),
         func.sum(Transaction.vat_amount)
@@ -105,3 +105,47 @@ def get_vat_filing_report(
             }
         }
     }
+
+@router.get("/profile", response_model=BusinessTaxProfileResponse)
+def get_business_tax_profile(
+    db: Session = Depends(get_db),
+    current_business: Business = Depends(get_current_business)
+):
+    profile = db.query(BusinessTaxProfile).filter(BusinessTaxProfile.business_id == current_business.id).first()
+    if not profile:
+        profile = BusinessTaxProfile(
+            business_id=current_business.id,
+            share_capital=current_business.starting_cash or 10000.0
+        )
+        db.add(profile)
+        db.commit()
+        db.refresh(profile)
+    return profile
+
+@router.post("/profile", response_model=BusinessTaxProfileResponse)
+def update_business_tax_profile(
+    profile_data: BusinessTaxProfileUpdate,
+    db: Session = Depends(get_db),
+    current_business: Business = Depends(get_current_business)
+):
+    profile = db.query(BusinessTaxProfile).filter(BusinessTaxProfile.business_id == current_business.id).first()
+    if not profile:
+        profile = BusinessTaxProfile(business_id=current_business.id)
+        db.add(profile)
+        db.commit()
+        db.refresh(profile)
+    
+    for field, value in profile_data.dict(exclude_unset=True).items():
+        setattr(profile, field, value)
+    
+    db.commit()
+    db.refresh(profile)
+    return profile
+
+@router.get("/corporate-summary", response_model=CorporateTaxSummaryResponse)
+def get_corporate_tax_summary(
+    year: int,
+    db: Session = Depends(get_db),
+    current_business: Business = Depends(get_current_business)
+):
+    return CorporateTaxService.calculate_corporate_tax(db, current_business, year)

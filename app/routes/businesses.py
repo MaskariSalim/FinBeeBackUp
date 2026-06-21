@@ -12,12 +12,8 @@ router = APIRouter(prefix="/businesses", tags=["Businesses"])
 
 @router.get("", response_model=List[BusinessResponse])
 def get_businesses(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """
-    Returns all businesses that the current user belongs to.
-    """
     memberships = db.query(BusinessUser).filter(BusinessUser.user_id == current_user.id).all()
     if not memberships:
-        # Auto-provision a default business for the user (handles legacy seeds or unit tests setup)
         first_biz = Business(
             name=f"{current_user.username}'s Business",
             owner_id=current_user.id,
@@ -45,7 +41,6 @@ def get_businesses(db: Session = Depends(get_db), current_user: User = Depends(g
     for m in memberships:
         biz = db.query(Business).filter(Business.id == m.business_id).first()
         if biz:
-            # Set dynamic active role
             biz.active_role = m.role
             results.append(biz)
     return results
@@ -56,9 +51,6 @@ def create_business(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """
-    Creates a new business profile and assigns the creator as the Owner.
-    """
     db_biz = Business(
         name=biz_data.name,
         owner_id=current_user.id,
@@ -75,7 +67,6 @@ def create_business(
     db.commit()
     db.refresh(db_biz)
 
-    # Assign Creator as Owner role
     membership = BusinessUser(
         business_id=db_biz.id,
         user_id=current_user.id,
@@ -93,11 +84,8 @@ def get_teammates(
     db: Session = Depends(get_db),
     current_business: Business = Depends(get_current_business)
 ):
-    """
-    Returns list of members in the active business.
-    """
     if current_business.id != business_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied to this business.")
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied.")
 
     members = db.query(BusinessUser).filter(BusinessUser.business_id == business_id).all()
     results = []
@@ -119,9 +107,6 @@ def add_teammate(
     db: Session = Depends(get_db),
     current_business: Business = Depends(get_current_business)
 ):
-    """
-    Adds a new user to the business. Only Owner role allowed.
-    """
     if current_business.id != business_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied.")
     
@@ -131,7 +116,6 @@ def add_teammate(
             detail="Only the Business Owner can invite teammates."
         )
 
-    # Find the user by username or email
     user = db.query(User).filter(
         (User.username == invite.username_or_email) | (User.email == invite.username_or_email)
     ).first()
@@ -139,10 +123,9 @@ def add_teammate(
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"User '{invite.username_or_email}' not found on FinSmart. Invite them to register first."
+            detail=f"User '{invite.username_or_email}' not found. Register them first."
         )
 
-    # Check if already a member
     existing = db.query(BusinessUser).filter(
         BusinessUser.business_id == business_id,
         BusinessUser.user_id == user.id
@@ -151,10 +134,9 @@ def add_teammate(
     if existing:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"User is already a member of this business with role '{existing.role}'."
+            detail=f"User is already a member with role '{existing.role}'."
         )
 
-    # Add member
     member = BusinessUser(
         business_id=business_id,
         user_id=user.id,
@@ -177,9 +159,6 @@ def remove_teammate(
     db: Session = Depends(get_db),
     current_business: Business = Depends(get_current_business)
 ):
-    """
-    Removes a teammate from the business. Only Owner allowed.
-    """
     if current_business.id != business_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied.")
         
@@ -192,7 +171,7 @@ def remove_teammate(
     if current_business.owner_id == user_id:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="You cannot remove yourself as the Owner. Transfer ownership first."
+            detail="You cannot remove yourself as the Owner."
         )
 
     membership = db.query(BusinessUser).filter(

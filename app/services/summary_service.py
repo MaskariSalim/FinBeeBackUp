@@ -9,7 +9,6 @@ from datetime import datetime
 class SummaryService:
     @staticmethod
     def calculate_summary(db: Session, business: Business) -> FinancialSummaryResponse:
-        # Resolve User object to their active Business if passed (e.g. in legacy tests)
         from app.models.user import User
         if isinstance(business, User) or not hasattr(business, "months_founded"):
             from app.models.business import Business as BusinessModel, BusinessUser
@@ -17,35 +16,34 @@ class SummaryService:
             if member:
                 business = db.query(BusinessModel).filter(BusinessModel.id == member.business_id).first()
 
-        # 1. Gross Revenue (sum of income transactions for this business)
+        # Gross Revenue (excluding loans)
         gross_revenue = db.query(func.sum(Transaction.amount)).filter(
             Transaction.business_id == business.id,
-            Transaction.transaction_type == "income"
+            Transaction.transaction_type == "income",
+            Transaction.category != "Long-Term Loans"
         ).scalar() or 0.0
 
-        # 2. COGS (sum of purchase transactions or transactions in COGS category)
+        # COGS (excluding PPE and loans)
         cogs = db.query(func.sum(Transaction.amount)).filter(
             Transaction.business_id == business.id,
-            (Transaction.transaction_type == "purchase") | (Transaction.category == "COGS")
+            ((Transaction.transaction_type == "purchase") | (Transaction.category == "COGS")),
+            ~Transaction.category.in_(["Fixed Assets (PPE)", "Long-Term Loans"])
         ).scalar() or 0.0
 
-        # 3. Operating Expenses (sum of expense/operational transactions, excluding COGS)
+        # Operating Expenses (excluding COGS, PPE, and loans)
         operating_expenses = db.query(func.sum(Transaction.amount)).filter(
             Transaction.business_id == business.id,
-            (Transaction.transaction_type.in_(["expense", "operational"])) &
-            (Transaction.category != "COGS")
+            (Transaction.transaction_type.in_(["expense", "operational"])),
+            ~Transaction.category.in_(["COGS", "Fixed Assets (PPE)", "Long-Term Loans"])
         ).scalar() or 0.0
 
-        # 4. Net Profit & Profit Margin
         net_profit = gross_revenue - (cogs + operating_expenses)
         profit_margin = 0.0
         if gross_revenue > 0:
             profit_margin = (net_profit / gross_revenue) * 100.0
 
-        # 5. Cash Position (Business-defined starting balance + Net Profit)
         cash_position = business.starting_cash + net_profit
 
-        # 6. Burn Rate (average monthly spending)
         oldest_expense = db.query(func.min(Transaction.created_at)).filter(
             Transaction.business_id == business.id,
             Transaction.transaction_type.in_(["expense", "purchase", "operational"])
@@ -58,20 +56,17 @@ class SummaryService:
             if oldest_expense:
                 days_diff = (datetime.utcnow() - oldest_expense).days
                 if days_diff < 1:
-                    days_diff = 1  # prevent division by zero
-                # Calculate monthly equivalent (30 days)
+                    days_diff = 1
                 burn_rate = (total_expenses / days_diff) * 30.0
             else:
-                burn_rate = total_expenses  # Default fallback if no dates
+                burn_rate = total_expenses
 
-        # 7. Runway (Cash Position / Burn Rate)
-        runway = 999.0  # Represents infinite runway
+        runway = 999.0
         if burn_rate > 0:
             runway = cash_position / burn_rate
             if runway < 0:
                 runway = 0.0
 
-        # Round values to 3 decimal places (standard for GCC)
         return FinancialSummaryResponse(
             gross_revenue=round(gross_revenue, 3),
             net_profit=round(net_profit, 3),

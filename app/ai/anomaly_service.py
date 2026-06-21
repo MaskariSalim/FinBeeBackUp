@@ -20,11 +20,10 @@ class AnomalyService:
 
         anomalies = []
 
-        # Track matching details
         ref_partner_set = set()
         amount_partner_day_map = {}
 
-        # 1. Calculate category averages and standard deviations for outlier detection
+        # 1. Calculate category averages and standard deviations
         categories = db.query(Transaction.category).filter(
             Transaction.business_id == business_id
         ).distinct().all()
@@ -56,7 +55,7 @@ class AnomalyService:
                 else:
                     ref_partner_set.add(key)
 
-            # B. Duplicate Transaction Values (Same partner + same amount + same day)
+            # B. Duplicate Transaction Values
             if tx.transaction_type in ["expense", "purchase", "operational"]:
                 dup_key = (tx.partner_name.lower(), round(tx.amount, 3), tx_date_str)
                 if dup_key in amount_partner_day_map:
@@ -71,11 +70,11 @@ class AnomalyService:
                 else:
                     amount_partner_day_map[dup_key] = tx.id
 
-            # C. Outliers (> 3x category average or > 2 std deviations if stats exist)
+            # C. Outliers (> 3x category average or > 2.5 std deviations)
             if tx.category in category_stats and tx.transaction_type in ["expense", "purchase", "operational"]:
                 stats = category_stats[tx.category]
                 threshold = stats["mean"] + (2.5 * stats["std_dev"]) if stats["std_dev"] > 0 else stats["mean"] * 3.0
-                if tx.amount > threshold and tx.amount > 100.0:  # Ignore small outlier expenses
+                if tx.amount > threshold and tx.amount > 100.0:
                     anomalies.append({
                         "transaction_id": tx.id,
                         "title": tx.title,
@@ -84,7 +83,7 @@ class AnomalyService:
                         "message": f"Suspiciously high amount detected for category '{tx.category}'. This transaction ({tx.amount}) is significantly higher than your typical average of {round(stats['mean'], 2)}."
                     })
 
-            # E. ML Price Consistency / Variance Check (By Vendor)
+            # D. ML Price Consistency / Variance Check
             if tx.transaction_type in ["expense", "purchase", "operational"] and tx.partner_name:
                 partner_txs = [t for t in transactions if t.partner_name.lower() == tx.partner_name.lower() and t.category == tx.category and t.transaction_type == tx.transaction_type and t.id != tx.id]
                 partner_amounts = [pt.amount for pt in partner_txs]
@@ -98,11 +97,10 @@ class AnomalyService:
                                 "title": tx.title,
                                 "amount": tx.amount,
                                 "warning_type": "price_variance_anomaly",
-                                "message": f"[ML Audit] Price anomaly detected! The cost of {tx.amount} to '{tx.partner_name}' deviates by {round(deviation_pct, 1)}% from the expected historical price of {round(mean_price, 2)} learned by our ML model from {len(partner_amounts)} past entries."
+                                "message": f"[ML Audit] Price anomaly detected! The cost of {tx.amount} to '{tx.partner_name}' deviates by {round(deviation_pct, 1)}% from the expected historical price of {round(mean_price, 2)} learned by our ML model."
                             })
 
-            # D. Manipulated Patterns (perfectly rounded large values)
-            # Checked for expenses > 200 that end exactly in .000 (e.g. 500.000) when other entries are precise
+            # E. Manipulated Patterns (rounded values > 200 without invoice)
             if tx.transaction_type in ["expense", "purchase", "operational"] and tx.amount >= 200.0:
                 is_round = (tx.amount % 50.0 == 0.0) or (tx.amount % 100.0 == 0.0)
                 if is_round and not tx.invoice_attached:

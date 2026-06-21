@@ -14,8 +14,6 @@ class DashboardService:
         vat = TaxService.calculate_vat_summary(db, business)
         recent_transactions = TransactionService.get_transactions(db, business_id=business.id, skip=0, limit=10)
         audit_flags = AuditService.get_audit_flags(db, business_id=business.id, limit=10)
-        
-        # Format user profile
         user_profile = UserProfileResponse.from_orm(user)
 
         return DashboardResponse(

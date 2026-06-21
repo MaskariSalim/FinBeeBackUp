@@ -42,6 +42,7 @@ class UserProfileResponse(BaseModel):
     monthly_budget: float
     onboarding_complete: bool
     created_at: datetime
+    access_token: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -129,3 +130,11 @@ class DashboardResponse(BaseModel):
     recent_transactions: List[TransactionResponse]
     audit_flags: List[AuditFlagResponse]
     user_profile: UserProfileResponse
+
+class UserUpdate(BaseModel):
+    username: Optional[str] = None
+    email: Optional[EmailStr] = None
+
+class PasswordChange(BaseModel):
+    old_password: str
+    new_password: str

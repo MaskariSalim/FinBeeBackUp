@@ -4,7 +4,7 @@ from app.models.transaction import Transaction
 from app.models.business import Business
 from app.ai.anomaly_service import AnomalyService
 from app.constants.vat import GCC_TAX_PROFILES
-from datetime import datetime, timedelta
+from datetime import datetime
 
 class RecommendationsService:
     @staticmethod
@@ -25,7 +25,6 @@ class RecommendationsService:
         current_cash = business.starting_cash + (total_income - total_expense)
 
         # 1. Runway Warning
-        # Calculate monthly opex
         oldest_tx = db.query(func.min(Transaction.created_at)).filter(
             Transaction.business_id == business.id
         ).scalar()
@@ -55,7 +54,6 @@ class RecommendationsService:
             runway = 999.0
 
         # 2. Reclaimable VAT Optimization
-        # Find expenses where VAT was not applied, but the category usually contains reclaimable VAT
         reclaimable_categories = ["Rent & Utilities", "Technology & Software", "Marketing & Sales", "COGS"]
         unreclaimed_amount = sum(
             t.amount for t in transactions 
@@ -72,12 +70,12 @@ class RecommendationsService:
             recommendations.append({
                 "title": "Reclaimable VAT Opportunity",
                 "type": "success",
-                "message": f"You recorded {round(unreclaimed_amount, 2)} {cur} of utility, software, or marketing costs without VAT. If you hold valid tax invoices, you could reclaim up to {round(potential_saving, 3)} {cur} in your next VAT return."
+                "message": f"You recorded {round(unreclaimed_amount, 2)} {cur} of utility, software, or marketing costs without VAT. If you hold valid tax invoices, you could reclaim up to {round(potential_saving, 3)} {cur}."
             })
 
         # 3. Anomaly Feed Integration
         anomalies = AnomalyService.detect_anomalies(db, business.id)
-        for anomaly in anomalies[:3]:  # Push top 3 warnings
+        for anomaly in anomalies[:3]:
             recommendations.append({
                 "title": f"Risk Detected: {anomaly['warning_type'].replace('_', ' ').title()}",
                 "type": "warning" if anomaly["warning_type"] in ["outlier_detected", "manipulated_pattern"] else "danger",
@@ -86,7 +84,6 @@ class RecommendationsService:
 
         # 4. VAT Registration Threshold Alert
         threshold = tax_profile.get("threshold", 38500.0)
-        # Sum taxable income (all income)
         taxable_sales = total_income
         pct = (taxable_sales / threshold) * 100
         
@@ -94,21 +91,20 @@ class RecommendationsService:
             recommendations.append({
                 "title": "Action Required: VAT Registration",
                 "type": "danger",
-                "message": f"Your annual sales of {round(taxable_sales, 2)} {cur} exceed the mandatory VAT threshold of {round(threshold, 2)} {cur}. You are required by local tax law to register for VAT immediately."
+                "message": f"Your sales of {round(taxable_sales, 2)} {cur} exceed the mandatory VAT threshold of {round(threshold, 2)} {cur}. You are required by law to register for VAT."
             })
         elif pct >= 80.0:
             recommendations.append({
                 "title": "Impending VAT Registration Threshold",
                 "type": "warning",
-                "message": f"Your sales have reached {round(pct, 1)}% of the mandatory VAT registration limit ({round(threshold, 2)} {cur}). Prepare your books and monitor sales closely."
+                "message": f"Your sales have reached {round(pct, 1)}% of the mandatory VAT registration limit ({round(threshold, 2)} {cur}). Monitor sales closely."
             })
 
-        # 5. Generic Advisory Fallbacks
         if len(recommendations) == 0:
             recommendations.append({
                 "title": "Financial Health Stable",
                 "type": "success",
-                "message": "Your cash flow is positive, transactions are clean, and no anomalies or tax warning thresholds have been triggered. Keep recording records to maintain insight precision!"
+                "message": "Your cash flow is positive, transactions are clean, and no anomalies or tax warnings have been triggered."
             })
 
         return recommendations
