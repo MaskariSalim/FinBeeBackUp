@@ -64,7 +64,7 @@ class CorporateTaxSummaryResponse(BaseModel):
     # Bahrain specific
     bahrain_pillar2_active: Optional[bool] = None
     
-    # Generic/Qatar/Kuwait
+    # General CIT and Zakat liability
     cit_rate_applied: float
     corporate_tax_liability: float
     zakat_liability: float
