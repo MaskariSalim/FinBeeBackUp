@@ -18,9 +18,11 @@
 ============================================================ -->
 <div class="auth-overlay" id="auth-overlay">
     <div class="auth-box">
-        <div class="auth-brand">
-            <h1>FinSmart</h1>
-            <p>AI Financial Operating System</p>
+        <!-- Logo/branding at the top of the auth card -->
+        <div class="auth-brand" style="margin-bottom: 1.5rem;">
+            <div class="brand-logo-big">🤖</div>
+            <h1 style="margin-top: 0.5rem; font-size: 1.65rem;">FinSmart</h1>
+            <p style="font-size: 0.85rem;">AI Financial Operating System</p>
         </div>
 
         <!-- Login Form -->
@@ -112,10 +114,23 @@
             </div>
         </div>
 
+        <!-- Business Switcher Dropdown (Multi-Enterprise) -->
+        <div class="business-select-wrapper">
+            <label for="business-switcher">Active Enterprise</label>
+            <select class="business-select" id="business-switcher"></select>
+            <button class="btn btn-secondary btn-block" id="create-biz-btn" style="margin-top: 0.5rem; font-size: 0.75rem; padding: 0.4rem 0.6rem;">
+                ➕ Create Company
+            </button>
+        </div>
+
         <nav class="nav-menu">
             <button class="nav-item active" data-tab="dashboard-tab">
                 <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
                 Dashboard
+            </button>
+            <button class="nav-item" data-tab="ai-advisor-tab">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                AI Advisor
             </button>
             <button class="nav-item" data-tab="transactions-tab">
                 <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
@@ -142,16 +157,13 @@
                 <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
                 Advanced Reports
             </button>
+            <button class="nav-item" data-tab="profile-tab">
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                My Account
+            </button>
         </nav>
 
         <div class="sidebar-footer">
-            <!-- Hidden Multi-business dropdown picker to satisfy backend references without UI clutter -->
-            <div class="business-select-wrapper" style="display:none">
-                <label for="business-switcher">Select Business</label>
-                <select id="business-switcher" class="business-select"></select>
-                <button id="create-biz-btn" class="btn btn-secondary btn-block" style="margin-top:0.35rem">Add Company</button>
-            </div>
-            
             <div class="company-badge" id="user-badge">
                 <div class="company-avatar" id="user-flag">🏢</div>
                 <div class="company-details">
@@ -175,46 +187,27 @@
             </div>
         </header>
 
-        <!-- Conversational NLP Command Bar -->
+        <!-- NLP COMMAND CONSOLE -->
         <div class="nlp-command-wrapper">
-            <span class="nlp-icon" title="AI Voice/Text command">🎙️</span>
-            <input type="text" id="nlp-command-input" class="nlp-input" placeholder="Say or type a financial operation... (e.g. 'Paid 45 OMR to Omantel for office internet')">
-            <button class="nlp-mic-btn" id="nlp-mic-btn" title="Speak to record">🎙️</button>
+            <div class="nlp-icon">🧠</div>
+            <input type="text" class="nlp-input" id="nlp-command-input" placeholder="Type a natural description to add transaction (e.g. 'paid Omantel OMR 45 for telephone utility')...">
+            <button class="nlp-mic-btn" id="nlp-mic-btn" title="Voice Command Entry (English/Arabic)">🎤</button>
         </div>
 
-        <!-- Draft Confirmation Overlay inside view -->
+        <!-- Conversational Draft Confirmation Card -->
         <div class="draft-confirmation-card" id="draft-confirmation-card" style="display:none">
             <div class="draft-header">
-                <h4>🤖 AI Advisor — Transaction Draft</h4>
+                <h4>🤖 Confirm Transaction Draft</h4>
                 <div class="draft-actions">
-                    <button class="btn btn-secondary" id="draft-cancel-btn" style="padding:0.4rem 0.8rem; font-size:0.8rem">Cancel</button>
-                    <button class="btn btn-primary" id="draft-confirm-btn" style="padding:0.4rem 0.8rem; font-size:0.8rem">Save Record</button>
+                    <button class="btn btn-primary" id="draft-confirm-btn" style="font-size:0.75rem; padding:0.35rem 0.75rem">Confirm &amp; Record</button>
+                    <button class="btn btn-secondary" id="draft-cancel-btn" style="font-size:0.75rem; padding:0.35rem 0.75rem">Discard</button>
                 </div>
             </div>
-            <div class="form-row" style="margin-bottom:0.75rem">
-                <div class="form-group"><label>Title</label><input type="text" id="draft-title"></div>
-                <div class="form-group"><label>Partner / Entity</label><input type="text" id="draft-partner"></div>
-            </div>
-            <div class="form-row">
-                <div class="form-group"><label>Amount (<span class="cur-label">OMR</span>)</label><input type="number" step="0.001" id="draft-amount"></div>
-                <div class="form-group"><label>Category</label>
-                    <select id="draft-category">
-                        <option value="Sales">Sales & Services</option>
-                        <option value="COGS">COGS (Raw Materials / Inventory)</option>
-                        <option value="Rent & Utilities">Rent & Utilities</option>
-                        <option value="Salaries & Benefits">Salaries & Benefits</option>
-                        <option value="Travel & Transport">Travel & Transport</option>
-                        <option value="Marketing & Sales">Marketing & Sales</option>
-                        <option value="Technology & Software">Technology & Software</option>
-                        <option value="Office Supplies">Office Supplies & Stationery</option>
-                        <option value="Legal & Professional">Legal, Audit & Professional Fees</option>
-                        <option value="Taxes & Licenses">Taxes & Government Fees</option>
-                        <option value="Logistics & Delivery">Logistics, Shipping & Delivery</option>
-                        <option value="Insurance">Insurance Fees</option>
-                        <option value="Maintenance & Repairs">Maintenance & Repairs</option>
-                        <option value="Finance Costs">Bank Charges & Interest</option>
-                    </select>
-                </div>
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap">
+                <div class="form-group" style="margin-bottom:0"><label>Title</label><input type="text" id="draft-title" style="padding:0.4rem; font-size:0.8rem"></div>
+                <div class="form-group" style="margin-bottom:0"><label>Vendor/Partner</label><input type="text" id="draft-partner" style="padding:0.4rem; font-size:0.8rem"></div>
+                <div class="form-group" style="margin-bottom:0"><label>Amount</label><input type="number" step="0.001" id="draft-amount" style="padding:0.4rem; font-size:0.8rem"></div>
+                <div class="form-group" style="margin-bottom:0"><label>Category</label><input type="text" id="draft-category" style="padding:0.4rem; font-size:0.8rem"></div>
             </div>
         </div>
 
@@ -242,7 +235,7 @@
                     <div class="kpi-data"><span>Cash Runway</span><h3 id="stat-runway">—</h3></div>
                 </div>
             </div>
-            
+           
             <div class="chart-container">
                 <div class="glass-card chart-card flex-2">
                     <div class="card-header"><h3>Revenue vs Expenses Overview</h3></div>
@@ -253,12 +246,38 @@
                     <div class="chart-wrapper"><canvas id="expenseChart"></canvas></div>
                 </div>
             </div>
-            
+           
             <div class="glass-card">
                 <div class="card-header"><h3>AI Advisory Insights Feed</h3></div>
                 <div class="audit-alerts-list" id="dashboard-insights-list">
                     <div class="empty-state">No recommendations yet. Record some transactions to begin.</div>
                 </div>
+            </div>
+        </section>
+
+        <!-- AI ADVISOR TAB -->
+        <section class="tab-panel" id="ai-advisor-tab">
+            <div class="panel-header">
+                <h2>AI Advisor Chatroom</h2>
+                <p>Have a conversational discussion with your financial records. Ask about cash burn, runway stability, anomalies, and tax summaries.</p>
+            </div>
+            <div class="glass-card full-card ai-page-chat-container">
+                <div class="ai-page-chat-messages" id="ai-page-chat-messages">
+                    <div class="chat-msg bot">
+                        <div class="msg-bubble">
+                            Welcome to the **AI Advisor Room**. I have full context on your business's ledger. How can I help you optimize your cash flow today?
+                        </div>
+                    </div>
+                </div>
+                <div class="ai-page-suggest-chips">
+                    <button class="suggest-chip" data-query="runway">📊 Check Cash Runway</button>
+                    <button class="suggest-chip" data-query="tax">💸 VAT Liability</button>
+                    <button class="suggest-chip" data-query="audit">🛡️ Scanning Anomalies</button>
+                </div>
+                <form class="ai-page-chat-input-form" id="ai-page-chat-form">
+                    <input type="text" id="ai-page-chat-input" placeholder="Ask a question about your business..." autocomplete="off">
+                    <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">Send Message</button>
+                </form>
             </div>
         </section>
 
@@ -290,6 +309,7 @@
                 <!-- Manual Entry Form -->
                 <div class="glass-card form-card">
                     <div class="card-header">
+                        <svg class="icon-section" viewBox="0 0 24 24" fill="currentColor" style="width: 20px; height: 20px; color: var(--accent-color); margin-right: 0.5rem; display: inline-block; vertical-align: middle;"><path d="M14.06 9.02l.92.92L5.92 19H5v-.92l9.06-9.06M17.66 3c-.25 0-.51.1-.7.29l-1.83 1.83 3.75 3.75 1.83-1.83c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.2-.2-.45-.29-.71-.29zm-3.6 3.19L3 17.25V21h3.75L17.81 9.94l-3.75-3.75z"/></svg>
                         <h3 style="display: inline-block; vertical-align: middle; margin: 0;">Professional Manual Entry</h3>
                     </div>
                     <form id="transaction-form" style="padding-top: 1rem;">
@@ -326,6 +346,8 @@
                                     <option value="Insurance">Insurance Fees</option>
                                     <option value="Maintenance & Repairs">Maintenance & Repairs</option>
                                     <option value="Finance Costs">Bank Charges & Interest</option>
+                                    <option value="Fixed Assets (PPE)">Fixed Assets / Property, Plant &amp; Equipment (CapEx)</option>
+                                    <option value="Long-Term Loans">Long-Term Loans / Bank Debt</option>
                                 </select>
                             </div>
                         </div>
@@ -345,7 +367,7 @@
                                 </select>
                             </div>
                         </div>
-                        
+                       
                         <div class="form-checkbox-row" style="margin-bottom: 0.75rem;">
                             <label class="checkbox-container">
                                 <input type="checkbox" id="vat_applicable" checked>
@@ -596,11 +618,11 @@
                             <button class="timeline-btn" data-months="60">5 Years</button>
                         </div>
                     </div>
-                    
+                   
                     <div class="chart-wrapper" style="height:300px">
                         <canvas id="forecastChart"></canvas>
                     </div>
-                    
+                   
                     <div class="forecast-note" id="forecast-warning" style="display:none">
                         ⚠️ <strong>Cash shortfall projected</strong> within the selected period. Consider reducing expenditure or increasing sales targets.
                     </div>
@@ -648,36 +670,124 @@
                 <h2>Advanced Reports & File Downloads</h2>
                 <p>Generate compliant documents for investors, tax filing, or auditing partners.</p>
             </div>
-            
-            <div class="reporting-grid-options">
-                <div class="report-option-card">
-                    <h4>📋 Profit & Loss (P&L) Report</h4>
-                    <p>Annual statement detailing gross revenue, COGS, operating expenditures, and net business margins.</p>
-                    <div class="download-links">
-                        <button class="btn btn-secondary" onclick="openPrintReport()">🖨 Print / PDF</button>
-                        <button class="btn btn-primary" onclick="downloadLedgerCSV()">📥 Download CSV</button>
+           
+            <div class="split-view">
+                <!-- Config Card -->
+                <div class="glass-card form-card">
+                    <div class="card-header">
+                        <h3>Configuration</h3>
+                    </div>
+                    <div style="padding-top: 1rem;">
+                        <div class="form-group">
+                            <label>Accounting Framework</label>
+                            <select id="report-framework">
+                                <option value="IFRS" selected>IFRS Compliance (Standard)</option>
+                                <option value="GAAP">US GAAP Compliance</option>
+                            </select>
+                        </div>
+                       
+                        <div class="form-group">
+                            <label>Reporting Year</label>
+                            <select id="report-year"></select>
+                        </div>
+                       
+                        <div class="form-group">
+                            <label>Statements to Include</label>
+                            <div style="display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.5rem;">
+                                <label class="checkbox-container" style="font-size:0.85rem">
+                                    <input type="checkbox" class="report-statement-chk" value="income" checked>
+                                    <span class="checkmark"></span>
+                                    Income Statement
+                                </label>
+                                <label class="checkbox-container" style="font-size:0.85rem">
+                                    <input type="checkbox" class="report-statement-chk" value="balance" checked>
+                                    <span class="checkmark"></span>
+                                    Balance Sheet
+                                </label>
+                                <label class="checkbox-container" style="font-size:0.85rem">
+                                    <input type="checkbox" class="report-statement-chk" value="retained_earnings" checked>
+                                    <span class="checkmark"></span>
+                                    Statement of Retained Earnings
+                                </label>
+                                <label class="checkbox-container" style="font-size:0.85rem">
+                                    <input type="checkbox" class="report-statement-chk" value="cash_flow" checked>
+                                    <span class="checkmark"></span>
+                                    Statement of Cash Flows
+                                </label>
+                                <label class="checkbox-container" style="font-size:0.85rem">
+                                    <input type="checkbox" class="report-statement-chk" value="notes" checked>
+                                    <span class="checkmark"></span>
+                                    Notes &amp; Accounting Policies
+                                </label>
+                                <label class="checkbox-container" style="font-size:0.85rem">
+                                    <input type="checkbox" class="report-statement-chk" value="ledger" checked>
+                                    <span class="checkmark"></span>
+                                    General Ledger Appendix
+                                </label>
+                            </div>
+                        </div>
+                       
+                        <button class="btn btn-primary btn-block" onclick="openPrintReport()" style="margin-top: 1.25rem; padding: 0.75rem;">
+                            🖨 Print / Export PDF
+                        </button>
+                        <button class="btn btn-secondary btn-block" onclick="downloadLedgerCSV()" style="margin-top: 0.5rem; padding: 0.75rem;">
+                            📥 Download CSV Ledger
+                        </button>
                     </div>
                 </div>
-                
-                <div class="report-option-card">
-                    <h4>🇸🇦 GCC VAT Return Form</h4>
-                    <p>Ready-to-file VAT Return compilation formatted into standardized Box-1 to Box-5 categories for regional Tax Authorities.</p>
-                    <div class="download-links">
-                        <button class="btn btn-primary" id="vat-form-btn">📄 Generate Filing Schema</button>
+               
+                <!-- Live Preview Card -->
+                <div class="glass-card list-card" style="display: flex; flex-direction: column; min-height: 600px;">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3>Live Report Preview</h3>
+                        <span class="type-badge" style="background: var(--color-profit-bg); color: var(--color-profit); font-weight: 700;">IFRS &amp; GAAP Ready</span>
                     </div>
-                </div>
-                
-                <div class="report-option-card">
-                    <h4>🔍 Investor Summary Deck</h4>
-                    <p>Summary of business metrics including monthly burn, cash reserves runway, and AI stability scoring.</p>
-                    <div class="download-links">
-                        <button class="btn btn-secondary" id="investor-deck-btn">📊 View Investor Pitch Summary</button>
+                   
+                    <!-- Statement Selection Buttons -->
+                    <div class="report-statement-tabs" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; padding: 0 0.5rem;">
+                        <button class="btn-tab active" data-statement="all">📄 Full Package</button>
+                        <button class="btn-tab" data-statement="income">📊 Income Statement</button>
+                        <button class="btn-tab" data-statement="retained_earnings">📈 Retained Earnings</button>
+                        <button class="btn-tab" data-statement="balance">⚖️ Balance Sheet</button>
+                        <button class="btn-tab" data-statement="cash_flow">💸 Cash Flows</button>
+                        <button class="btn-tab" data-statement="notes">📝 Notes</button>
+                        <button class="btn-tab" data-statement="ledger">🗂 Ledger</button>
+                    </div>
+
+                    <div style="margin-top: 1rem;">
+                        <iframe id="report-preview-iframe" scrolling="no" style="width: 100%; border: none; background: transparent; display: block;" src="about:blank"></iframe>
                     </div>
                 </div>
             </div>
 
-            <!-- Tax authority filing details modal/box -->
-            <div class="glass-card" id="tax-filing-report-box" style="display:none">
+            <!-- Additional options and tax returns -->
+            <div style="margin-top: 2rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
+                <div class="report-option-card">
+                    <h4>🇸🇦 GCC VAT Return Form</h4>
+                    <p>Ready-to-file VAT Return compilation formatted into standardized Box-1 to Box-5 categories for regional Tax Authorities.</p>
+                    <div class="download-links" style="margin-top:1rem">
+                        <button class="btn btn-primary" id="vat-form-btn">📄 Generate Filing Schema</button>
+                    </div>
+                </div>
+
+                <div class="report-option-card">
+                    <h4>💼 Corporate Tax Compliance</h4>
+                    <p>Track year-end corporate tax liabilities, Zakat splits, SME concession rates, and UAE Free Zone holidays.</p>
+                    <div class="download-links" style="margin-top:1rem">
+                        <button class="btn btn-primary" id="corporate-tax-btn">🏢 Calculate Corporate Tax</button>
+                    </div>
+                </div>
+               
+                <div class="report-option-card">
+                    <h4>🤖 Investor Summary &amp; Forecast</h4>
+                    <p>AI-synthesized financial projection decks, Runway indicators, and Solvency assessments for board decks.</p>
+                    <div class="download-links" style="margin-top:1rem">
+                        <button class="btn btn-secondary" id="investor-deck-btn">📊 Generate AI Investor Deck</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card" id="tax-filing-report-box" style="display:none; margin-top:1.5rem">
                 <div class="card-header"><h3 id="tax-report-header">Oman Tax Authority VAT Return Report</h3></div>
                 <div class="table-container">
                     <table class="table">
@@ -689,15 +799,12 @@
                                 <th style="text-align:right">Tax Amount</th>
                             </tr>
                         </thead>
-                        <tbody id="tax-report-body">
-                            <!-- Filled dynamically -->
-                        </tbody>
+                        <tbody id="tax-report-body"></tbody>
                     </table>
                 </div>
             </div>
 
-            <!-- Investor Pitch summary box -->
-            <div class="glass-card" id="investor-summary-box" style="display:none">
+            <div class="glass-card" id="investor-summary-box" style="display:none; margin-top:1.5rem">
                 <div class="card-header"><h3>Investor Pitch Summary</h3></div>
                 <div class="kpi-grid" style="margin-bottom:1.5rem">
                     <div class="kpi-card">
@@ -711,6 +818,129 @@
                     </div>
                 </div>
                 <p id="investor-note" style="font-size:0.85rem; line-height:1.5; color:var(--text-secondary)"></p>
+            </div>
+        </section>
+
+        <!-- MY ACCOUNT TAB -->
+        <section class="tab-panel" id="profile-tab">
+            <div class="panel-header">
+                <h2>Account Settings</h2>
+                <p>Manage your user identity, enterprise security, and regional compliance settings.</p>
+            </div>
+
+            <!-- Profile Header Card -->
+            <div class="glass-card profile-header-card" style="margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 1.5rem 2rem;">
+                <div style="display: flex; align-items: center; gap: 1.5rem;">
+                    <div class="profile-avatar-large" id="profile-avatar-initials" style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--color-primary), var(--color-profit)); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #fff; font-weight: 700; box-shadow: var(--shadow);">
+                        👤
+                    </div>
+                    <div>
+                        <h3 id="profile-display-name" style="font-size: 1.4rem; font-weight: 700; color: var(--text-primary);">Loading...</h3>
+                        <p id="profile-display-email" style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0.15rem;">Loading...</p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <span class="type-badge" style="background: var(--color-profit-bg); color: var(--color-profit); font-weight: 700; font-size: 0.72rem; padding: 0.35rem 0.75rem; border-radius: 30px;">● System Active</span>
+                    <span class="type-badge" style="background: var(--color-primary-light); color: var(--color-primary); font-weight: 700; font-size: 0.72rem; padding: 0.35rem 0.75rem; border-radius: 30px;">Shield Secured</span>
+                    <span class="type-badge" style="background: #fff7ed; color: var(--color-margin); font-weight: 700; font-size: 0.72rem; padding: 0.35rem 0.75rem; border-radius: 30px;">Enterprise Owner</span>
+                </div>
+            </div>
+
+            <div class="split-view">
+                <!-- User Profile Details Card -->
+                <div class="glass-card form-card">
+                    <div class="card-header">
+                        <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">Profile Credentials</h3>
+                    </div>
+                    <form id="profile-details-form" style="padding-top: 1rem;">
+                        <div class="form-section-header">1. Personal Identity</div>
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="profile-username" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="profile-email" required>
+                        </div>
+                       
+                        <div class="form-section-header" style="margin-top: 1.5rem;">2. System Region</div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Country Jurisdiction</label>
+                                <input type="text" id="profile-country" readonly style="background:var(--color-input-readonly)">
+                            </div>
+                            <div class="form-group">
+                                <label>Local Currency</label>
+                                <input type="text" id="profile-currency" readonly style="background:var(--color-input-readonly)">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.25rem; padding: 0.75rem;">Save Settings</button>
+                    </form>
+                </div>
+
+                <!-- Change Password Card -->
+                <div class="glass-card form-card">
+                    <div class="card-header">
+                        <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">Access Control & Security</h3>
+                    </div>
+                    <form id="change-password-form" style="padding-top: 1rem;">
+                        <div class="form-section-header">3. Security Credentials</div>
+                        <div class="form-group">
+                            <label>Current Password</label>
+                            <input type="password" id="cp-old-password" placeholder="Enter current password" required>
+                        </div>
+                        <div class="form-group">
+                            <label>New Password (min 6 characters)</label>
+                            <input type="password" id="cp-new-password" placeholder="Enter new password" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm New Password</label>
+                            <input type="password" id="cp-confirm-password" placeholder="Confirm new password" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.25rem; padding: 0.75rem;">Change Password</button>
+                    </form>
+                </div>
+
+                <!-- Theme Preference Card (Gemini-Inspired) -->
+                <div class="glass-card form-card">
+                    <div class="card-header">
+                        <h3 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: var(--text-primary);">Theme Preference</h3>
+                    </div>
+                    <div style="padding-top: 1rem;">
+                        <div class="form-section-header">4. Appearance</div>
+                        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1.25rem; line-height: 1.4;">
+                            Customize your visual interface. Select between light, dark, or system theme modes.
+                        </p>
+                        <div class="theme-selector-group" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <!-- Light Theme Option -->
+                            <button type="button" class="theme-btn" id="theme-btn-light" onclick="setThemePreference('light')" style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; border: 1px solid var(--border-card); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); font-family: var(--font); font-size: 0.88rem; font-weight: 600; cursor: pointer; outline: none;">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <span style="font-size: 1.1rem;">☀️</span>
+                                    <span>Light Mode</span>
+                                </div>
+                                <span class="active-indicator" style="font-size: 0.85rem; color: var(--color-primary); display: none;">✔</span>
+                            </button>
+                           
+                            <!-- Dark Theme Option -->
+                            <button type="button" class="theme-btn" id="theme-btn-dark" onclick="setThemePreference('dark')" style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; border: 1px solid var(--border-card); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); font-family: var(--font); font-size: 0.88rem; font-weight: 600; cursor: pointer; outline: none;">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <span style="font-size: 1.1rem;">🌙</span>
+                                    <span>Dark Mode</span>
+                                </div>
+                                <span class="active-indicator" style="font-size: 0.85rem; color: var(--color-primary); display: none;">✔</span>
+                            </button>
+                           
+                            <!-- System Theme Option -->
+                            <button type="button" class="theme-btn" id="theme-btn-system" onclick="setThemePreference('system')" style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0.75rem 1rem; border: 1px solid var(--border-card); border-radius: 8px; background: var(--bg-card); color: var(--text-primary); font-family: var(--font); font-size: 0.88rem; font-weight: 600; cursor: pointer; outline: none;">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <span style="font-size: 1.1rem;">💻</span>
+                                    <span>System Default</span>
+                                </div>
+                                <span class="active-indicator" style="font-size: 0.85rem; color: var(--color-primary); display: none;">✔</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -777,37 +1007,214 @@
     </div>
 </div>
 
-<!-- Floating AI Chat Assistant -->
+<!-- Corporate Tax Modal Overlay -->
+<div class="auth-overlay" id="corporate-tax-overlay" style="display:none; overflow-y: auto; padding: 2rem 1rem;">
+    <div class="glass-card" style="width: 100%; max-width: 960px; padding: 2.5rem; background: var(--bg-card); border-radius: var(--radius); position: relative; display: flex; flex-direction: column; gap: 1.5rem;">
+       
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--border-card); padding-bottom: 1rem;">
+            <div>
+                <h2 style="font-family: 'Outfit', sans-serif; color: var(--text-primary); font-weight:700">Corporate Tax Compliance Engine</h2>
+                <p style="color: var(--text-secondary); font-size: 0.85rem;">GCC tax calculations, concessions, and ultimate liabilities.</p>
+            </div>
+            <button class="btn btn-secondary" id="ct-close-btn" style="padding: 0.5rem 1rem; border-radius: 8px;">✕ Close</button>
+        </div>
+
+        <div class="split-view" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; width:100%">
+            <!-- Left Panel: Profile Configuration Form -->
+            <div style="border-right: 1px solid var(--border-card); padding-right: 1.5rem;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Tax Profile Settings</h3>
+                <form id="corporate-tax-form">
+                   
+                    <!-- Oman Concession Fields -->
+                    <div class="ct-country-fields ct-oman-fields" style="display:none">
+                        <div class="form-group">
+                            <label>Registered Share Capital (OMR)</label>
+                            <input type="number" step="0.001" id="ct-oman-capital" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label>Employee Headcount</label>
+                            <input type="number" id="ct-oman-employees" placeholder="0">
+                        </div>
+                        <div class="form-checkbox-row" style="margin-top:0.5rem">
+                            <label class="checkbox-container" style="font-size:0.85rem">
+                                <input type="checkbox" id="ct-oman-restricted">
+                                <span class="checkmark"></span>
+                                Restricted SME Category (Banking/Mining/etc.)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- UAE Free Zone / SBR Fields -->
+                    <div class="ct-country-fields ct-uae-fields" style="display:none">
+                        <div class="form-checkbox-row" style="margin-bottom:0.8rem">
+                            <label class="checkbox-container" style="font-size:0.85rem">
+                                <input type="checkbox" id="ct-uae-freezone">
+                                <span class="checkmark"></span>
+                                Free Zone Entity
+                            </label>
+                        </div>
+                        <div class="ct-uae-qfzp-wrap" style="display:none; padding-left:1.2rem; border-left: 2px solid var(--border-card); margin-bottom:0.8rem">
+                            <label class="checkbox-container" style="font-size:0.8rem; margin-bottom:0.4rem">
+                                <input type="checkbox" id="ct-uae-substance">
+                                <span class="checkmark"></span>
+                                Adequate Local Economic Substance
+                            </label>
+                            <label class="checkbox-container" style="font-size:0.8rem; margin-bottom:0.4rem">
+                                <input type="checkbox" id="ct-uae-activities">
+                                <span class="checkmark"></span>
+                                Strictly Qualifying Activities
+                            </label>
+                            <label class="checkbox-container" style="font-size:0.8rem">
+                                <input type="checkbox" id="ct-uae-deminimis">
+                                <span class="checkmark"></span>
+                                Passes Mainland De Minimis Test
+                            </label>
+                        </div>
+                        <div class="form-checkbox-row">
+                            <label class="checkbox-container" style="font-size:0.85rem">
+                                <input type="checkbox" id="ct-uae-sbr">
+                                <span class="checkmark"></span>
+                                Elect Small Business Relief (SBR)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- KSA Zakat Fields -->
+                    <div class="ct-country-fields ct-ksa-fields" style="display:none">
+                        <div class="form-group">
+                            <label>Saudi / GCC Ownership Share (%)</label>
+                            <input type="number" step="0.01" id="ct-ksa-ownership" placeholder="100.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Registered Share Capital (SAR)</label>
+                            <input type="number" step="0.001" id="ct-ksa-capital" placeholder="0.000">
+                        </div>
+                        <div class="form-group">
+                            <label>Zakat Provisions (SAR)</label>
+                            <input type="number" step="0.001" id="ct-ksa-provisions" placeholder="0.000">
+                        </div>
+                        <div class="form-checkbox-row" style="margin-top:0.5rem">
+                            <label class="checkbox-container" style="font-size:0.85rem">
+                                <input type="checkbox" id="ct-ksa-rhq">
+                                <span class="checkmark"></span>
+                                Riyadh Regional Headquarters (RHQ)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Bahrain Pillar 2 Fields -->
+                    <div class="ct-country-fields ct-bahrain-fields" style="display:none">
+                        <div class="form-checkbox-row">
+                            <label class="checkbox-container" style="font-size:0.85rem">
+                                <input type="checkbox" id="ct-bahrain-pillar2">
+                                <span class="checkmark"></span>
+                                Pillar 2 Multinational Group (Revenue > €750M)
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Qatar Fields -->
+                    <div class="ct-country-fields ct-qatar-fields" style="display:none">
+                        <div class="form-group">
+                            <label>Foreign Ownership Percentage (%)</label>
+                            <input type="number" step="0.01" id="ct-qatar-ownership" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <!-- Kuwait Fields -->
+                    <div class="ct-country-fields ct-kuwait-fields" style="display:none">
+                        <div class="form-group">
+                            <label>Foreign Corporate Ownership (%)</label>
+                            <input type="number" step="0.01" id="ct-kuwait-ownership" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block" style="margin-top: 1.5rem; padding: 0.75rem;">💾 Save &amp; Recalculate</button>
+                </form>
+            </div>
+
+            <!-- Right Panel: Calculation Results & Deadlines -->
+            <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                <div style="background: var(--bg-sidebar); border-radius: 12px; padding: 1.25rem; border: 1px solid var(--border-card);">
+                    <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); margin-bottom: 0.5rem;">Corporate Tax Summary</h4>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.75rem;">
+                        <div style="display:flex; justify-content:space-between; font-size: 0.9rem;">
+                            <span>Gross Annual Revenue:</span>
+                            <strong id="ct-res-revenue">—</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size: 0.9rem;">
+                            <span>Net Profit for Period:</span>
+                            <strong id="ct-res-profit">—</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size: 0.9rem; border-bottom: 1px solid var(--border-card); padding-bottom: 0.5rem; margin-bottom: 0.5rem;">
+                            <span>Taxable Profit Base:</span>
+                            <strong id="ct-res-base">—</strong>
+                        </div>
+                       
+                        <div id="ct-res-zakat-row" style="display:none; justify-content:space-between; font-size: 0.9rem;">
+                            <span>Zakat Liability (Local GCC Share):</span>
+                            <strong id="ct-res-zakat">—</strong>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; font-size: 0.9rem;">
+                            <span>Corporate Tax (CIT) Liability:</span>
+                            <strong id="ct-res-cit">—</strong>
+                        </div>
+                       
+                        <div style="display:flex; justify-content:space-between; font-size: 1.1rem; border-top: 1.5px solid var(--text-primary); padding-top: 0.5rem; margin-top: 0.5rem; color: var(--color-primary)">
+                            <span>Total Year-End Liability:</span>
+                            <strong id="ct-res-total">—</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filing Deadline Alert -->
+                <div id="ct-deadline-box" style="background: var(--color-profit-bg); color: var(--color-profit); border: 1px solid rgba(15,118,110,0.15); border-radius: 12px; padding: 1.25rem; display: flex; align-items: center; gap: 1rem;">
+                    <div style="font-size: 1.8rem;">⏰</div>
+                    <div>
+                        <h5 style="font-weight: 700; font-size: 0.9rem; margin-bottom: 0.2rem;">Filing Deadline Alert</h5>
+                        <p style="font-size: 0.8rem; line-height:1.4" id="ct-deadline-text">Due: —</p>
+                        <small style="font-weight:600; display:block; margin-top: 0.2rem;" id="ct-countdown-text">— days remaining</small>
+                    </div>
+                </div>
+
+                <!-- Compliance Warnings -->
+                <div style="flex-grow: 1;">
+                    <h4 style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); margin-bottom: 0.5rem;">Compliance Concessions &amp; Warnings</h4>
+                    <div id="ct-warnings-list" style="display:flex; flex-direction:column; gap:0.5rem; margin-top:0.5rem;">
+                        <!-- Alerts populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Floating AI Chat Assistant Widget -->
 <div class="ai-chat-widget" id="ai-chat-widget">
-    <button class="ai-chat-toggle" id="ai-chat-toggle">
-        <svg class="icon" viewBox="0 0 24 24" fill="currentColor" style="margin: 0; width: 24px; height: 24px;"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
-        <span class="chat-badge-pulse"></span>
+    <button class="ai-chat-toggle" id="ai-chat-toggle" title="Chat with FinSmart AI Advisor">
+        🤖
+        <span class="chat-badge-pulse" id="chat-pulse"></span>
     </button>
-    
-    <div class="ai-chat-container" id="ai-chat-container" style="display:none;">
+    <div class="ai-chat-container" id="ai-chat-container" style="display:none">
         <div class="ai-chat-header">
             <div class="chat-header-info">
-                <span class="chat-header-dot"></span>
-                <div>
-                    <h4 style="margin: 0; font-size: 0.9rem; font-weight: 700; color: #1e1e1e;">FinSmart AI Assistant</h4>
-                    <span class="status-sub" style="font-size: 0.7rem; color: #757575;">Ask about runway, taxes, audits.</span>
-                </div>
+                <div class="chat-header-dot"></div>
+                <strong>FinSmart AI Assistant</strong>
             </div>
             <button class="chat-close-btn" id="ai-chat-close">✕</button>
         </div>
         <div class="ai-chat-messages" id="ai-chat-messages">
             <div class="chat-msg bot">
-                <div class="msg-bubble">Hello! I am your FinSmart AI Financial Assistant. How can I help you manage your accounts today?</div>
+                <div class="msg-bubble">How can I assist you with your company's finances today?</div>
             </div>
         </div>
         <div class="ai-chat-suggest">
-            <button class="suggest-chip" data-query="runway">📊 Check Runway</button>
+            <button class="suggest-chip" data-query="runway">📊 Cash Runway</button>
             <button class="suggest-chip" data-query="tax">💸 VAT Status</button>
-            <button class="suggest-chip" data-query="audit">🛡️ Audit Issues</button>
+            <button class="suggest-chip" data-query="audit">🛡️ Audit Flags</button>
         </div>
         <form class="ai-chat-input-form" id="ai-chat-form">
-            <input type="text" id="ai-chat-input" placeholder="Type your question..." autocomplete="off">
-            <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem;">Send</button>
+            <input type="text" id="ai-chat-input" placeholder="Type a message..." autocomplete="off">
         </form>
     </div>
 </div>
@@ -815,6 +1222,10 @@
 <!-- Toast Notification -->
 <div id="toast" class="toast"></div>
 
-<script src="/static/js/app.js"></script>
+<!-- Core Frontend Application Scripts -->
+<script src="/static/js/state.js"></script>
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/transactions.js"></script>
+<script src="/static/js/dashboard.js"></script>
 </body>
 </html>

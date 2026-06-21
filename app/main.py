@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 import os
 
 from app.database.connection import engine, Base
-from app.models.business import Business, BusinessUser
+from app.models.business import Business, BusinessUser, BusinessTaxProfile
 from app.routes import transactions, summary, tax, audit, dashboard, reports, auth, businesses, ai
 
 # Initialize Database Tables
@@ -28,6 +28,21 @@ def migrate_existing_data():
             if "business_id" not in columns:
                 db.execute(text("ALTER TABLE transactions ADD COLUMN business_id INTEGER"))
                 modified = True
+            if "partner_name" not in columns:
+                db.execute(text("ALTER TABLE transactions ADD COLUMN partner_name VARCHAR DEFAULT 'General'"))
+                modified = True
+            if "reference_number" not in columns:
+                db.execute(text("ALTER TABLE transactions ADD COLUMN reference_number VARCHAR"))
+                modified = True
+            if "payment_method" not in columns:
+                db.execute(text("ALTER TABLE transactions ADD COLUMN payment_method VARCHAR DEFAULT 'Bank Transfer'"))
+                modified = True
+            if "status" not in columns:
+                db.execute(text("ALTER TABLE transactions ADD COLUMN status VARCHAR DEFAULT 'Paid'"))
+                modified = True
+            if "description" not in columns:
+                db.execute(text("ALTER TABLE transactions ADD COLUMN description VARCHAR"))
+                modified = True
             if modified:
                 db.commit()
             db.close()
@@ -35,7 +50,7 @@ def migrate_existing_data():
         print(f"Migration column check error: {e}")
 
     from app.models.user import User
-    from app.models.business import Business, BusinessUser
+    from app.models.business import Business, BusinessUser, BusinessTaxProfile
     from app.models.transaction import Transaction
     db = SessionLocal()
     try:
@@ -77,6 +92,30 @@ def migrate_existing_data():
                 Transaction.business_id == None
             ).update({Transaction.business_id: first_biz.id})
             db.commit()
+
+        # Seed default BusinessTaxProfile for all businesses if missing
+        all_businesses = db.query(Business).all()
+        for biz in all_businesses:
+            profile = db.query(BusinessTaxProfile).filter(BusinessTaxProfile.business_id == biz.id).first()
+            if not profile:
+                profile = BusinessTaxProfile(
+                    business_id=biz.id,
+                    share_capital=biz.starting_cash or 10000.0,
+                    employee_headcount=5,
+                    is_restricted_category=False,
+                    is_free_zone=False,
+                    has_economic_substance=False,
+                    only_qualifying_activities=False,
+                    passes_de_minimis=False,
+                    elects_sbr=False,
+                    saudi_gcc_ownership_pct=100.0,
+                    is_rhq=False,
+                    provisions=0.0,
+                    is_multinational_pillar2=False,
+                    foreign_ownership_pct=0.0
+                )
+                db.add(profile)
+        db.commit()
     except Exception as e:
         print(f"Migration error: {e}")
         db.rollback()
