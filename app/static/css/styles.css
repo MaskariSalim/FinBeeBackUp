@@ -1,31 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
 /* ============================================================
-   FinSmart Phase 4 — Premium Light Human-Centric Stylesheet
+   FinBee — Ultimate Honey Gold & Slate Corporate Stylesheet
    ============================================================ */
 :root {
-    --bg-main: #fcfbfa;
-    --bg-sidebar: #f5f2eb;
+    --bg-main: #f8fafc;
+    --bg-sidebar: #0f172a;          /* Dark Slate Sidebar for high-end contrast */
     --bg-card: #ffffff;
-    --border-card: #ede8df;
-    --border-card-hover: #ddd5c7;
+    --border-card: rgba(226, 232, 240, 0.8);
+    --border-card-hover: rgba(217, 119, 6, 0.35); /* gold glow on card border */
    
-    --text-primary: #2e261d;
-    --text-secondary: #6e6354;
-    --text-muted: #9e9587;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #94a3b8;
    
-    --color-primary: #7c3aed;       /* Warm Violet */
-    --color-primary-light: #f5f3ff;
-    --color-profit: #0f766e;        /* Deep Teal */
-    --color-profit-bg: #f0fdfa;
-    --color-margin: #ea580c;        /* Warm Orange */
-    --color-runway: #2563eb;        /* Soft Blue */
-    --color-warning: #e11d48;       /* Warm Alert Rose */
-    --color-warning-bg: #fff1f2;
+    --color-primary: #d97706;       /* Honey Gold Accent */
+    --color-primary-light: #fef3c7; /* Warm Gold Glow */
+    --color-profit: #10b981;        /* Fresh Success Green */
+    --color-profit-bg: #ecfdf5;
+    --color-margin: #f59e0b;        /* Warm Gold Amber */
+    --color-runway: #3b82f6;        /* Slate Blue */
+    --color-warning: #ef4444;       /* Alert Red */
+    --color-warning-bg: #fef2f2;
    
-    --font: 'Outfit', -apple-system, sans-serif;
-    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    --shadow: 0 10px 30px rgba(90, 80, 70, 0.05);
-    --shadow-hover: 0 15px 40px rgba(90, 80, 70, 0.08);
-    --radius: 16px;
+    --font: 'Plus Jakarta Sans', sans-serif;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.02);
+    --shadow-hover: 0 20px 40px rgba(15, 23, 42, 0.05);
+    --radius: 20px;                 /* Modern soft corners */
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -183,7 +185,7 @@ body {
 .sidebar {
     width: 280px;
     background: var(--bg-sidebar);
-    border-right: 1px solid var(--border-card);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
     padding: 2rem 1.25rem;
     display: flex;
     flex-direction: column;
@@ -193,25 +195,30 @@ body {
 .brand-logo {
     width: 42px;
     height: 42px;
-    background: linear-gradient(135deg, var(--color-primary), var(--color-profit));
+    background: linear-gradient(135deg, #f59e0b, #d97706);
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #fff;
+    color: #0f172a;
     font-weight: 800;
     font-size: 1.25rem;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    transition: var(--transition);
 }
-.brand-text h1 { font-size: 1.2rem; font-weight: 700; line-height: 1.1; color: var(--text-primary); }
-.brand-text span { font-size: 0.75rem; color: var(--text-secondary); }
+.brand:hover .brand-logo {
+    transform: scale(1.05) rotate(5deg);
+}
+.brand-text h1 { font-size: 1.25rem; font-weight: 800; line-height: 1.1; color: #f8fafc; letter-spacing: -0.5px; }
+.brand-text span { font-size: 0.75rem; color: #64748b; font-weight: 500; }
 
 .nav-menu { display: flex; flex-direction: column; gap: 0.4rem; flex-grow: 1; }
 .nav-item {
     background: none;
     border: none;
-    color: var(--text-secondary);
+    color: #94a3b8;
     font-family: var(--font);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
     font-weight: 500;
     padding: 0.75rem 0.9rem;
     border-radius: 10px;
@@ -224,15 +231,17 @@ body {
     position: relative;
 }
 .nav-item:hover {
-    color: var(--text-primary);
-    background: rgba(230, 224, 214, 0.4);
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.04);
+    transform: translateX(4px);
 }
 .nav-item.active {
-    color: var(--color-primary);
-    background: #ffffff;
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.08) !important;
     font-weight: 600;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.02);
-    border: 1px solid var(--border-card);
+    box-shadow: none;
+    border-left: 3px solid #f59e0b;
+    border-radius: 0 10px 10px 0;
 }
 .nav-item .icon { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
 .badge {
@@ -244,13 +253,19 @@ body {
     font-weight: 700;
     padding: 0.15rem 0.45rem;
     border-radius: 20px;
+    animation: badge-pulse 2s infinite;
+}
+@keyframes badge-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+    70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
 }
 .badge:empty { display: none; }
 
 .sidebar-footer { display: flex; flex-direction: column; gap: 0.75rem; margin-top: auto; }
 .company-badge {
-    background: var(--bg-card);
-    border: 1px solid var(--border-card);
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
     border-radius: 12px;
     padding: 0.75rem;
     display: flex;
@@ -258,8 +273,8 @@ body {
     gap: 0.75rem;
 }
 .company-avatar { font-size: 1.5rem; }
-.company-details h4 { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
-.company-details p { font-size: 0.75rem; color: var(--text-muted); }
+.company-details h4 { font-size: 0.85rem; font-weight: 600; color: #f8fafc; }
+.company-details p { font-size: 0.75rem; color: #64748b; }
 
 /* Business Switcher Dropdown styling */
 .business-select-wrapper {
@@ -272,25 +287,30 @@ body {
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    color: var(--text-secondary);
+    color: #64748b;
     font-weight: 600;
 }
 .business-select {
     width: 100%;
-    background: #ffffff;
-    border: 1px solid var(--border-card);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 10px;
     padding: 0.6rem 0.8rem;
     font-family: var(--font);
     font-size: 0.88rem;
-    color: var(--text-primary);
+    color: #f8fafc;
     font-weight: 600;
     outline: none;
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(0,0,0,0.01);
+    transition: var(--transition);
 }
 .business-select:focus {
-    border-color: var(--color-primary);
+    border-color: #f59e0b;
+}
+.business-select option {
+    background: #0f172a;
+    color: #f8fafc;
 }
 
 /* ========= MAIN CONTENT ========= */
@@ -1129,28 +1149,28 @@ code { background: #faf9f6; border: 1px solid var(--border-card); padding: 0.1re
 
 /* ========= DARK THEME OVERRIDES (Gemini-Inspired) ========= */
 .dark-theme {
-    --bg-main: #0c0b0a;
-    --bg-sidebar: #171512;
-    --bg-card: #1c1915;
-    --border-card: #2e2821;
-    --border-card-hover: #453b30;
+    --bg-main: #0b0f19;             /* Premium dark blue-slate */
+    --bg-sidebar: #070a13;
+    --bg-card: #111827;             /* Slate-800 */
+    --border-card: rgba(255, 255, 255, 0.06);
+    --border-card-hover: rgba(245, 158, 11, 0.4);
    
-    --text-primary: #f5f2eb;
-    --text-secondary: #c2b7a9;
-    --text-muted: #8c8172;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
    
-    --color-primary-light: #2c1a4d;
-    --color-profit-bg: #072623;
-    --color-warning-bg: #330b13;
+    --color-primary-light: rgba(245, 158, 11, 0.08);
+    --color-profit-bg: rgba(16, 185, 129, 0.08);
+    --color-warning-bg: rgba(239, 68, 68, 0.08);
    
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.44);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    --shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.55);
    
-    --color-input-readonly: #26221c;
+    --color-input-readonly: #1f2937;
 }
 
 .dark-theme body {
-    background-image: radial-gradient(at 0% 0%, #1c1812 0, transparent 50%), radial-gradient(at 100% 100%, #0d121c 0, transparent 50%);
+    background-image: radial-gradient(at 0% 0%, #172554 0, transparent 50%), radial-gradient(at 100% 100%, #030712 0, transparent 50%);
 }
 
 .dark-theme .glass-card,

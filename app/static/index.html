@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FinSmart — GCC AI Financial Operating System</title>
+    <title>FinBee — GCC AI Financial Operating System</title>
     <meta name="description" content="AI-powered financial platform for SMEs across Oman, UAE, KSA, Bahrain, Qatar and Kuwait.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="/static/css/styles.css">
 </head>
@@ -15,13 +15,13 @@
 
 <!-- ============================================================
      AUTH OVERLAY — shown when not logged in
-============================================================ -->
+ ============================================================ -->
 <div class="auth-overlay" id="auth-overlay">
     <div class="auth-box">
         <!-- Logo/branding at the top of the auth card -->
         <div class="auth-brand" style="margin-bottom: 1.5rem;">
-            <div class="brand-logo-big">🤖</div>
-            <h1 style="margin-top: 0.5rem; font-size: 1.65rem;">FinSmart</h1>
+            <div class="brand-logo-big">🐝</div>
+            <h1 style="margin-top: 0.5rem; font-size: 1.65rem;">FinBee</h1>
             <p style="font-size: 0.85rem;">AI Financial Operating System</p>
         </div>
 
@@ -82,13 +82,13 @@
 
 <!-- ============================================================
      ONBOARDING CHAT OVERLAY — shown after first registration
-============================================================ -->
+ ============================================================ -->
 <div class="onboard-overlay" id="onboard-overlay" style="display:none">
     <div class="onboard-box">
         <div class="chat-header">
             <div class="chat-avatar">🤖</div>
             <div>
-                <h3>FinSmart AI Advisor</h3>
+                <h3>FinBee AI Advisor</h3>
                 <span>Setting up your company profile & history</span>
             </div>
         </div>
@@ -102,25 +102,17 @@
 
 <!-- ============================================================
      MAIN APP LAYOUT — shown when authenticated
-============================================================ -->
+ ============================================================ -->
 <div class="app-container" id="app-container" style="display:none">
 
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="brand">
+            <div class="brand-logo">🐝</div>
             <div class="brand-text">
-                <h1>FinSmart</h1>
+                <h1>FinBee</h1>
                 <span id="sidebar-country-label" style="display:none">Oman Platform</span>
             </div>
-        </div>
-
-        <!-- Business Switcher Dropdown (Multi-Enterprise) -->
-        <div class="business-select-wrapper">
-            <label for="business-switcher">Active Enterprise</label>
-            <select class="business-select" id="business-switcher"></select>
-            <button class="btn btn-secondary btn-block" id="create-biz-btn" style="margin-top: 0.5rem; font-size: 0.75rem; padding: 0.4rem 0.6rem;">
-                ➕ Create Company
-            </button>
         </div>
 
         <nav class="nav-menu">
@@ -186,30 +178,6 @@
                 <div class="vat-rate-indicator" id="vat-rate-label">5% VAT</div>
             </div>
         </header>
-
-        <!-- NLP COMMAND CONSOLE -->
-        <div class="nlp-command-wrapper">
-            <div class="nlp-icon">🧠</div>
-            <input type="text" class="nlp-input" id="nlp-command-input" placeholder="Type a natural description to add transaction (e.g. 'paid Omantel OMR 45 for telephone utility')...">
-            <button class="nlp-mic-btn" id="nlp-mic-btn" title="Voice Command Entry (English/Arabic)">🎤</button>
-        </div>
-
-        <!-- Conversational Draft Confirmation Card -->
-        <div class="draft-confirmation-card" id="draft-confirmation-card" style="display:none">
-            <div class="draft-header">
-                <h4>🤖 Confirm Transaction Draft</h4>
-                <div class="draft-actions">
-                    <button class="btn btn-primary" id="draft-confirm-btn" style="font-size:0.75rem; padding:0.35rem 0.75rem">Confirm &amp; Record</button>
-                    <button class="btn btn-secondary" id="draft-cancel-btn" style="font-size:0.75rem; padding:0.35rem 0.75rem">Discard</button>
-                </div>
-            </div>
-            <div style="display:flex; gap:0.75rem; flex-wrap:wrap">
-                <div class="form-group" style="margin-bottom:0"><label>Title</label><input type="text" id="draft-title" style="padding:0.4rem; font-size:0.8rem"></div>
-                <div class="form-group" style="margin-bottom:0"><label>Vendor/Partner</label><input type="text" id="draft-partner" style="padding:0.4rem; font-size:0.8rem"></div>
-                <div class="form-group" style="margin-bottom:0"><label>Amount</label><input type="number" step="0.001" id="draft-amount" style="padding:0.4rem; font-size:0.8rem"></div>
-                <div class="form-group" style="margin-bottom:0"><label>Category</label><input type="text" id="draft-category" style="padding:0.4rem; font-size:0.8rem"></div>
-            </div>
-        </div>
 
         <!-- DASHBOARD TAB -->
         <section class="tab-panel active" id="dashboard-tab">
@@ -760,7 +728,7 @@
                 </div>
             </div>
 
-            <!-- Additional options and tax returns -->
+            <!-- Tax authority filing details modal/box & Investor Box -->
             <div style="margin-top: 2rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;">
                 <div class="report-option-card">
                     <h4>🇸🇦 GCC VAT Return Form</h4>
@@ -779,53 +747,20 @@
                 </div>
                
                 <div class="report-option-card">
-                    <h4>🤖 Investor Summary &amp; Forecast</h4>
-                    <p>AI-synthesized financial projection decks, Runway indicators, and Solvency assessments for board decks.</p>
+                    <h4>💼 Investor Summary &amp; Forecast</h4>
+                    <p>Standard compilation of key operational metrics, monthly burn runway status, and charts formatted for investor presentations.</p>
                     <div class="download-links" style="margin-top:1rem">
-                        <button class="btn btn-secondary" id="investor-deck-btn">📊 Generate AI Investor Deck</button>
+                        <button class="btn btn-primary" id="investor-summary-btn">📊 Generate Investor PDF</button>
                     </div>
                 </div>
-            </div>
-
-            <div class="glass-card" id="tax-filing-report-box" style="display:none; margin-top:1.5rem">
-                <div class="card-header"><h3 id="tax-report-header">Oman Tax Authority VAT Return Report</h3></div>
-                <div class="table-container">
-                    <table class="table">
-                        <thead>
-                            <tr>
-                                <th>Box</th>
-                                <th>Classification Description</th>
-                                <th style="text-align:right">Net Amount</th>
-                                <th style="text-align:right">Tax Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tax-report-body"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="glass-card" id="investor-summary-box" style="display:none; margin-top:1.5rem">
-                <div class="card-header"><h3>Investor Pitch Summary</h3></div>
-                <div class="kpi-grid" style="margin-bottom:1.5rem">
-                    <div class="kpi-card">
-                        <div class="kpi-data"><span>AI Financial Health Score</span><h3 id="inv-health-score" style="color:var(--color-profit)">—</h3></div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-data"><span>Operational Efficiency</span><h3 id="inv-efficiency-score">—</h3></div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-data"><span>Solvency / Runway Risk</span><h3 id="inv-solvency-score">—</h3></div>
-                    </div>
-                </div>
-                <p id="investor-note" style="font-size:0.85rem; line-height:1.5; color:var(--text-secondary)"></p>
             </div>
         </section>
 
-        <!-- MY ACCOUNT TAB -->
+        <!-- ACCOUNT PROFILE TAB -->
         <section class="tab-panel" id="profile-tab">
             <div class="panel-header">
                 <h2>Account Settings</h2>
-                <p>Manage your user identity, enterprise security, and regional compliance settings.</p>
+                <p>Manage your account credentials, view tax regions, or update your interface theme options.</p>
             </div>
 
             <!-- Profile Header Card -->
@@ -1013,13 +948,13 @@
        
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--border-card); padding-bottom: 1rem;">
             <div>
-                <h2 style="font-family: 'Outfit', sans-serif; color: var(--text-primary); font-weight:700">Corporate Tax Compliance Engine</h2>
+                <h2 style="font-family: 'Playfair Display', serif; color: var(--text-primary);">Corporate Tax Compliance Engine</h2>
                 <p style="color: var(--text-secondary); font-size: 0.85rem;">GCC tax calculations, concessions, and ultimate liabilities.</p>
             </div>
             <button class="btn btn-secondary" id="ct-close-btn" style="padding: 0.5rem 1rem; border-radius: 8px;">✕ Close</button>
         </div>
 
-        <div class="split-view" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; width:100%">
+        <div class="split-view" style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem;">
             <!-- Left Panel: Profile Configuration Form -->
             <div style="border-right: 1px solid var(--border-card); padding-right: 1.5rem;">
                 <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">Tax Profile Settings</h3>
@@ -1044,7 +979,7 @@
                         </div>
                     </div>
 
-                    <!-- UAE Free Zone / SBR Fields -->
+                    <!-- UAE Dual Zone / SBR Fields -->
                     <div class="ct-country-fields ct-uae-fields" style="display:none">
                         <div class="form-checkbox-row" style="margin-bottom:0.8rem">
                             <label class="checkbox-container" style="font-size:0.85rem">
@@ -1079,7 +1014,7 @@
                         </div>
                     </div>
 
-                    <!-- KSA Zakat Fields -->
+                    <!-- KSA SplitCIT/Zakat Fields -->
                     <div class="ct-country-fields ct-ksa-fields" style="display:none">
                         <div class="form-group">
                             <label>Saudi / GCC Ownership Share (%)</label>
@@ -1167,7 +1102,7 @@
                     </div>
                 </div>
 
-                <!-- Filing Deadline Alert -->
+                <!-- Filing Deadline Alarm -->
                 <div id="ct-deadline-box" style="background: var(--color-profit-bg); color: var(--color-profit); border: 1px solid rgba(15,118,110,0.15); border-radius: 12px; padding: 1.25rem; display: flex; align-items: center; gap: 1rem;">
                     <div style="font-size: 1.8rem;">⏰</div>
                     <div>
@@ -1189,40 +1124,9 @@
     </div>
 </div>
 
-<!-- Floating AI Chat Assistant Widget -->
-<div class="ai-chat-widget" id="ai-chat-widget">
-    <button class="ai-chat-toggle" id="ai-chat-toggle" title="Chat with FinSmart AI Advisor">
-        🤖
-        <span class="chat-badge-pulse" id="chat-pulse"></span>
-    </button>
-    <div class="ai-chat-container" id="ai-chat-container" style="display:none">
-        <div class="ai-chat-header">
-            <div class="chat-header-info">
-                <div class="chat-header-dot"></div>
-                <strong>FinSmart AI Assistant</strong>
-            </div>
-            <button class="chat-close-btn" id="ai-chat-close">✕</button>
-        </div>
-        <div class="ai-chat-messages" id="ai-chat-messages">
-            <div class="chat-msg bot">
-                <div class="msg-bubble">How can I assist you with your company's finances today?</div>
-            </div>
-        </div>
-        <div class="ai-chat-suggest">
-            <button class="suggest-chip" data-query="runway">📊 Cash Runway</button>
-            <button class="suggest-chip" data-query="tax">💸 VAT Status</button>
-            <button class="suggest-chip" data-query="audit">🛡️ Audit Flags</button>
-        </div>
-        <form class="ai-chat-input-form" id="ai-chat-form">
-            <input type="text" id="ai-chat-input" placeholder="Type a message..." autocomplete="off">
-        </form>
-    </div>
-</div>
-
 <!-- Toast Notification -->
 <div id="toast" class="toast"></div>
 
-<!-- Core Frontend Application Scripts -->
 <script src="/static/js/state.js"></script>
 <script src="/static/js/auth.js"></script>
 <script src="/static/js/transactions.js"></script>

@@ -1,5 +1,5 @@
 // ============================================================
-// FinSmart — Dashboard Analytics, Forecasting, Teammates & AI Chat
+// FinBee — Dashboard Analytics, Forecasting, Teammates & AI Chat
 // ============================================================
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -132,7 +132,7 @@ function renderCharts(summary) {
             labels: cogs === 0 && opex === 0 ? ["No Expenses Yet"] : ["COGS (Direct)", "Operating Expenses"],
             datasets: [{
                 data: cogs === 0 && opex === 0 ? [1] : [cogs, opex],
-                backgroundColor: cogs === 0 && opex === 0 ? ["#eae6df"] : ["#0f766e", "#7c3aed"],
+                backgroundColor: cogs === 0 && opex === 0 ? ["#eae6df"] : ["#10b981", "#d97706"],
                 borderWidth: 0
             }]
         },
@@ -142,7 +142,7 @@ function renderCharts(summary) {
             plugins: {
                 legend: {
                     position: "bottom",
-                    labels: { color: textCol, font: { family: "Outfit", size: 12 } }
+                    labels: { color: textCol, font: { family: "Plus Jakarta Sans", size: 12 } }
                 }
             }
         }
@@ -156,8 +156,8 @@ function renderCharts(summary) {
             labels: [`Revenue (${cur})`, `Expenses (${cur})`, `Net Profit (${cur})`],
             datasets: [{
                 data: [summary.gross_revenue, cogs + opex, summary.net_profit],
-                backgroundColor: ["rgba(15, 118, 110, 0.7)", "rgba(234, 88, 12, 0.7)", summary.net_profit >= 0 ? "rgba(124, 58, 237, 0.7)" : "rgba(225, 29, 72, 0.7)"],
-                borderColor: ["#0f766e", "#ea580c", summary.net_profit >= 0 ? "#7c3aed" : "#e11d48"],
+                backgroundColor: ["rgba(16, 185, 129, 0.7)", "rgba(71, 85, 105, 0.7)", summary.net_profit >= 0 ? "rgba(217, 119, 6, 0.7)" : "rgba(239, 68, 68, 0.7)"],
+                borderColor: ["#10b981", "#475569", summary.net_profit >= 0 ? "#d97706" : "#ef4444"],
                 borderWidth: 1.5,
                 borderRadius: 6
             }]
@@ -167,8 +167,8 @@ function renderCharts(summary) {
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { grid: { color: gridCol }, ticks: { color: textCol, font: { family: "Outfit" } } },
-                y: { grid: { color: gridCol }, ticks: { color: textCol, font: { family: "Outfit" } } }
+                x: { grid: { color: gridCol }, ticks: { color: textCol, font: { family: "Plus Jakarta Sans" } } },
+                y: { grid: { color: gridCol }, ticks: { color: textCol, font: { family: "Plus Jakarta Sans" } } }
             }
         }
     });
@@ -254,11 +254,11 @@ async function runForecast() {
             datasets: [{
                 label: `Projected Cash (${cur})`,
                 data: cashPoints,
-                borderColor: "#7c3aed",
-                backgroundColor: "rgba(124, 58, 237, 0.08)",
+                borderColor: "#d97706",
+                backgroundColor: "rgba(217, 119, 6, 0.08)",
                 fill: true,
                 tension: 0.35,
-                pointBackgroundColor: "#7c3aed",
+                pointBackgroundColor: "#d97706",
                 pointRadius: monthsLabels.length > 20 ? 1 : 4
             }]
         },
@@ -267,8 +267,8 @@ async function runForecast() {
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-                x: { grid: { color: gridCol }, ticks: { color: textCol, font: { family: "Outfit" } } },
-                y: { grid: { color: gridCol }, ticks: { color: textCol, font: { family: "Outfit" } } }
+                x: { grid: { color: gridCol }, ticks: { color: textCol, font: { family: "Plus Jakarta Sans" } } },
+                y: { grid: { color: gridCol }, ticks: { color: textCol, font: { family: "Plus Jakarta Sans" } } }
             }
         }
     });
@@ -298,7 +298,6 @@ function setupVoiceNLP() {
         const recognition = new SpeechRecognition();
         recognition.continuous = false;
         recognition.lang = ACTIVE_BUSINESS?.country === "Oman" ? "ar-OM" : "en-US";
-        recognition.interimResults = false;
 
         micBtn.addEventListener("click", () => {
             if (micBtn.classList.contains("listening")) {
@@ -459,7 +458,7 @@ async function removeTeammate(userId) {
 // ============================================================
 function setupReports() {
     const vatBtn = document.getElementById("vat-form-btn");
-    const invBtn = document.getElementById("investor-deck-btn");
+    const invBtn = document.getElementById("investor-summary-btn");
 
     if (vatBtn) {
         vatBtn.addEventListener("click", async () => {
@@ -516,7 +515,7 @@ function setupReports() {
 
             const noteEl = document.getElementById("investor-note");
             noteEl.innerHTML = `
-                <strong>🤖 FinSmart AI investor assessment:</strong><br>
+                <strong>🤖 FinBee AI investor assessment:</strong><br>
                 "This company operates in the <strong>${ACTIVE_BUSINESS.industry}</strong> sector in <strong>${ACTIVE_BUSINESS.country}</strong>.
                 The AI Stability Score is evaluated at <strong>${fc.survival_score}/100</strong>, reflecting a cash runway of <strong>${fc.projected_runway} months</strong>.
                 Gross monthly sales averages <strong>${fmt(rev, fc.currency)}</strong> against operating burn of <strong>${fmt(opex, fc.currency)}</strong>.
@@ -543,7 +542,7 @@ function setupReports() {
             });
         });
 
-        // Auto-resize iframe height to match content height
+        // Auto-resize iframe height to match content height (removing internal scrollbars)
         const iframe = document.getElementById("report-preview-iframe");
         if (iframe) {
             iframe.addEventListener("load", () => {
@@ -603,6 +602,7 @@ function loadReportsTab() {
     if (yearSelect) {
         yearSelect.innerHTML = "";
         const currentYear = new Date().getFullYear();
+        // Go back 3 years
         for (let y = currentYear; y >= currentYear - 3; y--) {
             const opt = document.createElement("option");
             opt.value = y;
@@ -837,7 +837,7 @@ async function loadBusinesses() {
         const ids = list.map(b => b.id.toString());
         if (!ACTIVE_BUSINESS_ID || !ids.includes(ACTIVE_BUSINESS_ID)) {
             ACTIVE_BUSINESS_ID = list[0].id.toString();
-            localStorage.setItem("finsmart_active_business_id", ACTIVE_BUSINESS_ID);
+            localStorage.setItem("finbee_active_business_id", ACTIVE_BUSINESS_ID);
         }
         ACTIVE_BUSINESS = list.find(b => b.id.toString() === ACTIVE_BUSINESS_ID);
     }
@@ -848,7 +848,7 @@ function setupMultiBusiness() {
     if (!select) return;
     select.addEventListener("change", async () => {
         ACTIVE_BUSINESS_ID = select.value;
-        localStorage.setItem("finsmart_active_business_id", ACTIVE_BUSINESS_ID);
+        localStorage.setItem("finbee_active_business_id", ACTIVE_BUSINESS_ID);
         ACTIVE_BUSINESS = BUSINESSES_LIST.find(b => b.id.toString() === ACTIVE_BUSINESS_ID);
        
         applyUserProfile();
@@ -901,7 +901,7 @@ function setupMultiBusiness() {
                 form.reset();
                
                 ACTIVE_BUSINESS_ID = res.id.toString();
-                localStorage.setItem("finsmart_active_business_id", ACTIVE_BUSINESS_ID);
+                localStorage.setItem("finbee_active_business_id", ACTIVE_BUSINESS_ID);
                
                 await loadBusinesses();
                 applyUserProfile();
