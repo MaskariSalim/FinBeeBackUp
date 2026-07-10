@@ -1,3 +1,6 @@
+from dotenv import load_dotenv
+load_dotenv()  # must run before anything below imports app.utils.security
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
@@ -42,6 +45,22 @@ def migrate_existing_data():
                 modified = True
             if "description" not in columns:
                 db.execute(text("ALTER TABLE transactions ADD COLUMN description VARCHAR"))
+                modified = True
+            if modified:
+                db.commit()
+            db.close()
+
+        # 2FA columns on the existing users table — must run before any ORM query
+        # against User below, since the model already declares these fields.
+        if "users" in inspector.get_table_names():
+            columns = [c["name"] for c in inspector.get_columns("users")]
+            db = SessionLocal()
+            modified = False
+            if "otp_code" not in columns:
+                db.execute(text("ALTER TABLE users ADD COLUMN otp_code VARCHAR"))
+                modified = True
+            if "otp_expires_at" not in columns:
+                db.execute(text("ALTER TABLE users ADD COLUMN otp_expires_at DATETIME"))
                 modified = True
             if modified:
                 db.commit()

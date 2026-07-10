@@ -249,7 +249,7 @@ def ai_conversational_chat(
         
     else:
         reply = (
-            f"Hello! I am your **FinSmart AI Advisor** for **{current_business.name}**. \n\n"
+            f"Hello! I am your **FinBee AI Advisor** for **{current_business.name}**. \n\n"
             "Try asking me:\n"
             "- *'How is my runway?'*\n"
             "- *'What is my VAT status?'*\n"
@@ -272,5 +272,5 @@ def public_ai_chat(payload: dict):
     elif any(k in msg_lower for k in ["features", "what can you do"]):
         reply = "I handle bookkeeping, audit checks, VAT calculations, and runway forecasting."
     else:
-        reply = "Welcome to FinSmart! Ask me about GCC VAT rates or platform features."
+        reply = "Welcome to FinBee! Ask me about GCC VAT rates or platform features."
     return {"reply": reply}

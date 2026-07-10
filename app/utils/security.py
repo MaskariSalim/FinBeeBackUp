@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timedelta
 from typing import Optional
 import jwt
@@ -10,9 +11,22 @@ from app.models.user import User
 from app.models.business import Business, BusinessUser
 
 # Configuration
-SECRET_KEY = "SUPER_SECRET_FINSMART_KEY_GCC_2026"
+# SECRET_KEY must come from the environment. This is a hard failure on boot,
+# not a silent fallback, because a missing/default secret lets anyone forge
+# a valid JWT for any user.
+SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError(
+        "JWT_SECRET_KEY environment variable is not set. "
+        "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(64))\" "
+        "and set it in your deployment's secret manager (not in a committed .env file)."
+    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
+
+# Short-lived token issued after password check but before 2FA is verified.
+# It cannot be used to call any protected route — only /auth/2fa/verify accepts it.
+MFA_PENDING_EXPIRE_MINUTES = 5
 
 from pwdlib import PasswordHash
 from pwdlib.hashers.bcrypt import BcryptHasher
@@ -40,6 +54,59 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 
+
+# --- 2FA (TOTP) helpers ---
+
+OTP_EXPIRE_MINUTES = 10
+
+def generate_otp_code() -> str:
+    """Generate a random 6-digit numeric code for email-based 2FA."""
+    import secrets
+    return f"{secrets.randbelow(1000000):06d}"
+
+
+def otp_expiry_time() -> datetime:
+    return datetime.utcnow() + timedelta(minutes=OTP_EXPIRE_MINUTES)
+
+
+def verify_otp_code(stored_code: Optional[str], stored_expiry: Optional[datetime], submitted_code: str) -> bool:
+    """Check a submitted 6-digit code against the stored code and its expiry.
+    Fails closed: any missing piece (no code set, no expiry, expired) returns False."""
+    if not stored_code or not stored_expiry or not submitted_code:
+        return False
+    if datetime.utcnow() > stored_expiry:
+        return False
+    return stored_code == submitted_code.strip()
+
+
+def create_mfa_pending_token(username: str) -> str:
+    """Issued right after a correct password check, before 2FA is verified.
+    Carries a distinct 'scope' claim so it can never be accepted as a full access token."""
+    to_encode = {
+        "sub": username,
+        "scope": "mfa_pending",
+        "exp": datetime.utcnow() + timedelta(minutes=MFA_PENDING_EXPIRE_MINUTES),
+    }
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def decode_mfa_pending_token(token: str) -> str:
+    """Validate an MFA-pending token and return the username. Raises 401 on any failure."""
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid or expired MFA session. Please log in again.",
+    )
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        if payload.get("scope") != "mfa_pending":
+            raise credentials_exception
+        username = payload.get("sub")
+        if not username:
+            raise credentials_exception
+        return username
+    except jwt.PyJWTError:
+        raise credentials_exception
+
 def get_current_user(request: Request, token: Optional[str] = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -56,6 +123,9 @@ def get_current_user(request: Request, token: Optional[str] = Depends(oauth2_sch
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         username: str = payload.get("sub")
         if username is None:
+            raise credentials_exception
+        # A pending-2FA token must never grant access to protected routes.
+        if payload.get("scope") == "mfa_pending":
             raise credentials_exception
     except jwt.PyJWTError:
         raise credentials_exception

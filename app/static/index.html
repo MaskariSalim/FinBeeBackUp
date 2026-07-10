@@ -77,6 +77,23 @@
             </form>
             <p class="auth-toggle">Already have an account? <a href="#" id="goto-login">Sign in →</a></p>
         </div>
+
+        <!-- MFA Verification (shown after every password check — 2FA is mandatory for every login) -->
+        <div id="mfa-verify-form-wrap" style="display:none">
+            <h2>Check Your Email</h2>
+            <p class="auth-sub">We've sent a 6-digit verification code to your email address. Enter it below to sign in.</p>
+            <form id="mfa-verify-form">
+                <div class="form-group">
+                    <label for="mfa-verify-code">Verification Code</label>
+                    <input type="text" id="mfa-verify-code" placeholder="123456" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="mfa-verify-btn">Verify &amp; Sign In</button>
+            </form>
+            <p class="auth-toggle">
+                Didn't get a code? <a href="#" id="mfa-resend-code">Resend code</a>
+            </p>
+            <p class="auth-toggle"><a href="#" id="mfa-back-to-login">← Back to sign in</a></p>
+        </div>
     </div>
 </div>
 
@@ -156,6 +173,11 @@
         </nav>
 
         <div class="sidebar-footer">
+            <div class="business-switcher-wrap" style="margin-bottom:0.75rem;">
+                <label for="business-switcher" style="font-size:0.75rem; color: var(--text-muted, #888); display:block; margin-bottom:0.25rem;">Active Business</label>
+                <select id="business-switcher" class="form-control" style="width:100%; padding:0.5rem; border-radius:8px;"></select>
+                <button type="button" id="create-biz-btn" class="btn btn-secondary btn-block" style="margin-top:0.5rem; font-size:0.85rem;">+ New Business</button>
+            </div>
             <div class="company-badge" id="user-badge">
                 <div class="company-avatar" id="user-flag">🏢</div>
                 <div class="company-details">

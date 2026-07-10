@@ -17,6 +17,20 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
 
+# --- 2FA Schemas (email one-time code) ---
+class LoginResponse(BaseModel):
+    # Returned by /auth/login. Exactly one of the two "modes" below applies:
+    #   - mfa_required=True  -> a code was emailed; use mfa_token with /auth/2fa/verify
+    #   - mfa_required=False -> access_token is already a full session token (should not normally happen, 2FA is mandatory)
+    mfa_required: bool
+    mfa_token: Optional[str] = Field(default=None, example="eyJhbGciOi...")
+    access_token: Optional[str] = None
+    token_type: str = "bearer"
+
+class OtpVerifyRequest(BaseModel):
+    mfa_token: str = Field(..., example="eyJhbGciOi...")
+    code: str = Field(..., min_length=6, max_length=6, example="123456")
+
 class UserOnboard(BaseModel):
     starting_cash: float = Field(..., ge=0, example=15000.0)
     industry: str = Field(..., example="Technology Retail")

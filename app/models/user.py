@@ -27,3 +27,8 @@ class User(Base):
     
     onboarding_complete = Column(Boolean, default=False)
     created_at = Column(DateTime, default=datetime.utcnow)
+
+    # --- Mandatory 2FA ---
+    # --- Mandatory 2FA via emailed one-time code ---
+    otp_code = Column(String, nullable=True)          # the current 6-digit code, cleared after use
+    otp_expires_at = Column(DateTime, nullable=True)   # code is invalid after this timestamp

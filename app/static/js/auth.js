@@ -15,11 +15,40 @@ function setupAuthForms() {
             password: document.getElementById("login-password").value
         });
         btn.textContent = "Sign In"; btn.disabled = false;
+        handleLoginResponse(res);
+    });
+
+    document.getElementById("mfa-verify-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const btn = document.getElementById("mfa-verify-btn");
+        btn.textContent = "Verifying..."; btn.disabled = true;
+        const res = await api("POST", "/api/auth/2fa/verify", {
+            mfa_token: PENDING_MFA_TOKEN,
+            code: document.getElementById("mfa-verify-code").value.trim()
+        });
+        btn.textContent = "Verify & Sign In"; btn.disabled = false;
         if (res && res.access_token) {
+            PENDING_MFA_TOKEN = null;
             TOKEN = res.access_token;
-            localStorage.setItem("finsmart_token", TOKEN);
-            verifyAndEnterApp();
+            localStorage.setItem("finbee_token", TOKEN);
+            await verifyAndEnterApp();
         }
+    });
+
+    document.getElementById("mfa-resend-code").addEventListener("click", async e => {
+        e.preventDefault();
+        const link = document.getElementById("mfa-resend-code");
+        const originalText = link.textContent;
+        link.textContent = "Sending...";
+        const res = await api("POST", `/api/auth/2fa/resend?mfa_token=${encodeURIComponent(PENDING_MFA_TOKEN)}`, null);
+        link.textContent = res ? "Code resent!" : originalText;
+        setTimeout(() => { link.textContent = originalText; }, 3000);
+    });
+
+    document.getElementById("mfa-back-to-login").addEventListener("click", e => {
+        e.preventDefault();
+        PENDING_MFA_TOKEN = null;
+        toggleAuthPanel("login");
     });
 
     document.getElementById("register-form").addEventListener("submit", async e => {
@@ -38,32 +67,50 @@ function setupAuthForms() {
                 username: document.getElementById("reg-username").value,
                 password: document.getElementById("reg-password").value
             });
-            if (loginRes && loginRes.access_token) {
-                TOKEN = loginRes.access_token;
-                localStorage.setItem("finsmart_token", TOKEN);
-                await loadUserProfile();
-                startOnboarding();
-            }
+            handleLoginResponse(loginRes);
         }
     });
 
     setupUserProfileForm();
 }
 
+// Shared by both the login form and the post-registration auto-login:
+// every account goes through the emailed code, every time — no exceptions.
+function handleLoginResponse(res) {
+    if (!res) return;
+
+    if (res.mfa_required) {
+        PENDING_MFA_TOKEN = res.mfa_token;
+        toggleAuthPanel("mfa-verify");
+        document.getElementById("mfa-verify-code").value = "";
+        document.getElementById("mfa-verify-code").focus();
+        return;
+    }
+
+    // Should not normally happen since 2FA is mandatory, but handled defensively.
+    if (res.access_token) {
+        TOKEN = res.access_token;
+        localStorage.setItem("finbee_token", TOKEN);
+        verifyAndEnterApp();
+    }
+}
+
 function toggleAuthPanel(panel) {
     document.getElementById("login-form-wrap").style.display = panel === "login" ? "block" : "none";
     document.getElementById("register-form-wrap").style.display = panel === "register" ? "block" : "none";
+    document.getElementById("mfa-verify-form-wrap").style.display = panel === "mfa-verify" ? "block" : "none";
 }
 
 async function verifyAndEnterApp() {
     const profile = await apiAuth("GET", "/api/auth/me");
     if (!profile || !profile.id) {
-        TOKEN = null; localStorage.removeItem("finsmart_token");
+        TOKEN = null; localStorage.removeItem("finbee_token");
         document.getElementById("auth-overlay").style.display = "flex";
         return;
     }
     USER_PROFILE = profile;
-    if (!profile.onboarding_complete) {
+
+    if (!USER_PROFILE.onboarding_complete) {
         document.getElementById("auth-overlay").style.display = "none";
         startOnboarding();
     } else {
@@ -121,8 +168,8 @@ function applyUserProfile() {
 
 function logout() {
     TOKEN = null; USER_PROFILE = null;
-    localStorage.removeItem("finsmart_token");
-    localStorage.removeItem("finsmart_active_business_id");
+    localStorage.removeItem("finbee_token");
+    localStorage.removeItem("finbee_active_business_id");
     document.getElementById("app-container").style.display = "none";
     document.getElementById("auth-overlay").style.display = "flex";
     toggleAuthPanel("login");
@@ -336,7 +383,7 @@ async function finishOnboarding() {
     const biz = BUSINESSES_LIST[0];
     if (biz) {
         ACTIVE_BUSINESS_ID = biz.id.toString();
-        localStorage.setItem("finsmart_active_business_id", ACTIVE_BUSINESS_ID);
+        localStorage.setItem("finbee_active_business_id", ACTIVE_BUSINESS_ID);
         ACTIVE_BUSINESS = biz;
         
         if (onboardAnswers["company_name"]) {
@@ -357,7 +404,7 @@ async function finishOnboarding() {
         const activeBiz = BUSINESSES_LIST.find(b => b.name === onboardAnswers["company_name"]) || BUSINESSES_LIST[0];
         ACTIVE_BUSINESS = activeBiz;
         ACTIVE_BUSINESS_ID = activeBiz.id.toString();
-        localStorage.setItem("finsmart_active_business_id", ACTIVE_BUSINESS_ID);
+        localStorage.setItem("finbee_active_business_id", ACTIVE_BUSINESS_ID);
 
         // Generate starting balance transactions dated before history months
         const totalHistoryMonths = onboardAnswers["months_founded"] || 1;
@@ -505,7 +552,7 @@ function setupUserProfileForm() {
                 USER_PROFILE = res;
                 if (res.access_token) {
                     TOKEN = res.access_token;
-                    localStorage.setItem("finsmart_token", TOKEN);
+                    localStorage.setItem("finbee_token", TOKEN);
                 }
                 applyUserProfile();
                 showToast("Profile details updated successfully!");
