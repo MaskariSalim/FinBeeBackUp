@@ -1,5 +1,5 @@
 // ============================================================
-// FinSmart — Transactions, VAT Calculations, OCR & CSV Import
+// Finbee — Transactions, VAT Calculations, OCR & CSV Import
 // ============================================================
 
 async function loadTransactions() {

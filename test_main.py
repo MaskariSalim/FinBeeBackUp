@@ -40,7 +40,7 @@ from app.utils.security import get_password_hash
 TEST_PASSWORD_HASH = get_password_hash("oman1234")
 
 
-class TestFinSmartEngine(unittest.TestCase):
+class TestFinbeeEngine(unittest.TestCase):
     def setUp(self):
         # Create all tables in the memory db
         Base.metadata.create_all(bind=engine)

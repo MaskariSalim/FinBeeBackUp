@@ -1,12 +1,12 @@
 // ============================================================
-// FinSmart — Core App State & Utility Helpers
+// Finbee — Core App State & Utility Helpers
 // ============================================================
 
 // ---- App State ----
-let TOKEN = localStorage.getItem("finsmart_token") || null;
+let TOKEN = localStorage.getItem("Finbee_token") || null;
 let USER_PROFILE = null;
 let BUSINESSES_LIST = [];
-let ACTIVE_BUSINESS_ID = localStorage.getItem("finsmart_active_business_id") || null;
+let ACTIVE_BUSINESS_ID = localStorage.getItem("Finbee_active_business_id") || null;
 let ACTIVE_BUSINESS = null;
 
 // Chart Instances
@@ -98,7 +98,7 @@ function showToast(msg, isError = false) {
 // THEME PREFERENCES (Light / Dark / System)
 // ============================================================
 function applyThemePreference() {
-    const theme = localStorage.getItem("finsmart_theme") || "light";
+    const theme = localStorage.getItem("Finbee_theme") || "light";
     const isDark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
     if (isDark) {
         document.documentElement.classList.add("dark-theme");
@@ -134,14 +134,14 @@ function applyThemePreference() {
 }
 
 function setThemePreference(theme) {
-    localStorage.setItem("finsmart_theme", theme);
+    localStorage.setItem("Finbee_theme", theme);
     applyThemePreference();
     showToast(`Theme changed to: ${theme === "system" ? "System Default" : theme.charAt(0).toUpperCase() + theme.slice(1)}`);
 }
 
 // Watch for system theme changes
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    if (localStorage.getItem("finsmart_theme") === "system") {
+    if (localStorage.getItem("Finbee_theme") === "system") {
         applyThemePreference();
     }
 });

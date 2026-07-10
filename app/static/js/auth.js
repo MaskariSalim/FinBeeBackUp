@@ -1,5 +1,5 @@
 // ============================================================
-// FinSmart — Authentication & User Onboarding
+// Finbee — Authentication & User Onboarding
 // ============================================================
 
 function setupAuthForms() {
@@ -187,7 +187,7 @@ function startOnboarding() {
     document.getElementById("onboard-overlay").style.display = "flex";
     document.getElementById("onboard-chat-body").innerHTML = "";
     
-    pushBotMessage(`Welcome to FinSmart! 🌿 I'm your conversational financial setup assistant. Let's configure your company profile. First, what is your company's name?`);
+    pushBotMessage(`Welcome to Finbee! 🌿 I'm your conversational financial setup assistant. Let's configure your company profile. First, what is your company's name?`);
     document.getElementById("onboard-answer").placeholder = "e.g. Al Noor Logistics";
     document.getElementById("onboard-answer").focus();
 
@@ -531,7 +531,7 @@ async function finishOnboarding() {
         }
     }
     
-    pushBotMessage(`Setup complete! Welcome to FinSmart, ${res.username}. Entering dashboard... 🚀`);
+    pushBotMessage(`Setup complete! Welcome to Finbee, ${res.username}. Entering dashboard... 🚀`);
     setTimeout(() => enterApp(), 1500);
 }
 

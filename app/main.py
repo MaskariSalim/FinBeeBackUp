@@ -144,7 +144,7 @@ def migrate_existing_data():
 migrate_existing_data()
 
 app = FastAPI(
-    title="FinSmart API",
+    title="Finbee API",
     description="AI-powered financial platform for GCC SMEs — Oman, KSA, UAE, Bahrain, Qatar, Kuwait",
     version="2.0.0"
 )
@@ -182,4 +182,4 @@ def read_root():
     if os.path.exists(index_path):
         with open(index_path, "r", encoding="utf-8") as f:
             return HTMLResponse(content=f.read(), status_code=200)
-    return HTMLResponse(content="<h1>FinSmart API v2.0</h1>", status_code=200)
+    return HTMLResponse(content="<h1>Finbee API v2.0</h1>", status_code=200)

@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from app.database.connection import get_db
 
-logger = logging.getLogger("finsmart")
+logger = logging.getLogger("Finbee")
 from app.models.user import User
 from app.models.business import Business, BusinessUser
 from app.schemas.transaction_schema import (

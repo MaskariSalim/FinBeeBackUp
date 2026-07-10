@@ -176,7 +176,7 @@ def print_report(
 
     page_footer = f"""
         <div class="footer">
-            <span>Prepared on FinSmart AI Platform — Confidential</span>
+            <span>Prepared on Finbee AI Platform — Confidential</span>
             <span>Entity: {current_business.name} | {country} | Presentation: {currency}</span>
         </div>
     """
@@ -420,7 +420,7 @@ def print_report(
                 <div class="statement-subtitle">{notes_subtitle}</div>
                 <div class="notes-text">
                     <p><strong>Note 1: Basis of Preparation and Statement of Compliance</strong><br>
-                    {notes_standard_compliance} They represent a fair presentation of the transactions recorded in the FinSmart platform. The statements are prepared under the historical cost convention and the accrual accounting method (except for the Statement of Cash Flows which uses the Direct cash method).</p>
+                    {notes_standard_compliance} They represent a fair presentation of the transactions recorded in the Finbee platform. The statements are prepared under the historical cost convention and the accrual accounting method (except for the Statement of Cash Flows which uses the Direct cash method).</p>
                     
                     <p><strong>Note 2: Summary of Significant Accounting Policies</strong><br>
                     <strong>Revenue Recognition:</strong> Revenue is recognized when the transaction status is cleared or recorded, representing the transfer of goods or services to customers. Accounts receivable represent uncollected revenues.<br>
@@ -743,5 +743,5 @@ def download_ledger_csv(
 
     output.seek(0)
     response = StreamingResponse(iter([output.getvalue()]), media_type="text/csv")
-    response.headers["Content-Disposition"] = f"attachment; filename=FinSmart_Ledger_{current_business.name.replace(' ', '_')}_{year}.csv"
+    response.headers["Content-Disposition"] = f"attachment; filename=Finbee_Ledger_{current_business.name.replace(' ', '_')}_{year}.csv"
     return response
