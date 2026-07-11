@@ -1,11 +1,25 @@
 from dotenv import load_dotenv
 load_dotenv()  # must run before anything below imports app.utils.security
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.exceptions import RequestValidationError, HTTPException
 import os
+import logging
+
+# Server-side error logging. Writes to a file so ops can inspect failures
+# without any stack trace ever reaching the frontend.
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    handlers=[
+        logging.FileHandler("finbee_server.log"),
+        logging.StreamHandler(),
+    ],
+)
+logger = logging.getLogger("Finbee")  # matches the logger name already used in app/routes/auth.py
 
 from app.database.connection import engine, Base
 from app.models.business import Business, BusinessUser, BusinessTaxProfile
@@ -157,6 +171,25 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# --- Error handling: log full detail server-side, return only a generic message to the client ---
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    logger.warning(f"Validation error on {request.method} {request.url.path}: {exc.errors()}")
+    return JSONResponse(status_code=422, content={"detail": "Invalid request data."})
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request: Request, exc: HTTPException):
+    logger.info(f"HTTP {exc.status_code} on {request.method} {request.url.path}: {exc.detail}")
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers)
+
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    # Anything unexpected: full traceback goes to the server log only.
+    # The client gets a flat, generic message — no stack trace, no exception type, no file paths.
+    logger.error(f"Unhandled error on {request.method} {request.url.path}", exc_info=True)
+    return JSONResponse(status_code=500, content={"detail": "An internal error occurred. Please try again later."})
 
 # Auth (no prefix on auth itself — it sets its own)
 app.include_router(auth.router, prefix="/api")
